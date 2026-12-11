@@ -122,7 +122,7 @@ function renderPreview(){
   const frame=document.createElement('iframe');
   frame.title='Pré-visualização do projeto';
   frame.setAttribute('loading','eager');
-  frame.style.cssText='display:block;width:100%;height:1100px;min-height:75vh;border:0;background:#f5f6f7;border-radius:10px;';
+  frame.style.cssText='display:block;width:100%;height:0;border:0;background:#f5f6f7;border-radius:10px;';
   canvas.innerHTML='';
   canvas.appendChild(frame);
   let html=buildPublicHtml(p)
@@ -133,7 +133,7 @@ function renderPreview(){
     const resize=()=>{
       try{
         const doc=frame.contentDocument;
-        if(doc?.documentElement) frame.style.height=Math.max(900,doc.documentElement.scrollHeight+24)+'px';
+        if(doc?.documentElement) frame.style.height=Math.max(doc.documentElement.scrollHeight,doc.body?.scrollHeight||0)+'px';
       }catch(e){}
     };
     resize();
