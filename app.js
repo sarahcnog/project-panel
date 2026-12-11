@@ -103,7 +103,33 @@ function renderFields(){
 function syncProjectName(project){if(!project?.sections?.identity?.title)return;const names=project.sections.identity.title;const primary=(names.pt||'').trim();const secondary=(names.en||'').trim();project.name=primary||secondary||'Novo projeto';}
 function readImage(file,cb){if(!file)return;if(file.size>5*1024*1024){alert('Use imagens de até 5 MB.');return}let r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(file)}function touch(){const project=current();if(!project)return;syncProjectName(project);project.updated=new Date().toISOString();$('#saveState').textContent='● Alterações salvas localmente';persist()}
 $$('[data-lang]').forEach(b=>b.onclick=()=>{language=b.dataset.lang;$$('[data-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderFields()});$$('[data-preview-lang]').forEach(b=>b.onclick=()=>{previewLanguage=b.dataset.previewLang;$$('[data-preview-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderPreview()});$('#saveDraft').onclick=()=>{touch();refreshProjects();toast('Rascunho salvo neste navegador.')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};
-function renderPreview(){let p=current();if(!p){$('#previewCanvas').innerHTML='<p>Selecione um projeto para visualizar.</p>';return}let s=p.sections,l=previewLanguage;let title=s.identity.title[l]||p.name,category=s.identity.category?.[l]||'',subtitle=s.identity.text[l]||'';let html=`<div class="pv-hero"><span>${esc(category)}</span><h1>${esc(title)}</h1><p>${esc(subtitle)}</p>${s.identity.image?`<img class="pv-image" src="${s.identity.image}">`:''}</div>`;schema.slice(1).forEach(([id,label])=>{let x=s[id];if(!x.title?.[l]&&!x.text?.[l]&&!x.items?.length&&!x.image&&!(id==='disclaimer'&&x.logo))return;if(id==='disclaimer'){html+=`<section class="pv-disclaimer">${x.logo?`<img src="${x.logo}" alt="Logo do aviso">`:''}<p>${esc(x.text?.[l]||'')}</p></section>`;return}html+=`<section class="pv-section"><h2>${esc(x.title?.[l]||label)}</h2>${(x.text?.[l]||'').split('\n\n').map(t=>`<p>${esc(t)}</p>`).join('')}${x.image?`<img class="pv-image" src="${x.image}" alt="${esc(x.alt?.[l]||'')}">`:''}${(x.items||[]).map(it=>`<div><h3>${esc(it.title?.[l]||'')}</h3><p>${esc(it.text?.[l]||'')}</p>${it.image?`<img class="pv-image" src="${it.image}">`:''}${id==='features'&&it.highlights?.length?`<div class="pv-highlights">${it.highlights.filter(h=>h?.[l]).map(h=>`<div class="pv-highlight">✳ ${esc(h[l])}</div>`).join('')}</div>`:''}</div>`).join('')}${id==='prototype'&&x.text?.[l]?`<p><a href="${esc(x.text[l])}" target="_blank" rel="noopener">${esc(x.title?.[l]||'Abrir protótipo')}</a></p>`:''}</section>`});$('#previewCanvas').innerHTML=html}
+function renderPreview(){
+  const p=current();
+  const canvas=$('#previewCanvas');
+  if(!p){canvas.innerHTML='<p>Selecione um projeto para visualizar.</p>';return;}
+  // A prévia usa o mesmo HTML e o mesmo CSS do arquivo exportado, isolados em um iframe.
+  // Assim, o painel não aplica seus estilos administrativos sobre o layout do portfólio.
+  const frame=document.createElement('iframe');
+  frame.title='Pré-visualização do projeto';
+  frame.setAttribute('loading','eager');
+  frame.style.cssText='display:block;width:100%;height:1100px;min-height:75vh;border:0;background:#f5f6f7;border-radius:10px;';
+  canvas.innerHTML='';
+  canvas.appendChild(frame);
+  let html=buildPublicHtml(p)
+    .replace('<link rel="stylesheet" href="project.css">',`<style>${TEMPLATE_CSS}</style>`)
+    .replace("let initial='pt';try{initial=localStorage.getItem('portfolio-language')||'pt'}catch(e){}setLanguage(initial);",`let initial='${previewLanguage}';setLanguage(initial);`);
+  frame.srcdoc=html;
+  frame.addEventListener('load',()=>{
+    const resize=()=>{
+      try{
+        const doc=frame.contentDocument;
+        if(doc?.documentElement) frame.style.height=Math.max(900,doc.documentElement.scrollHeight+24)+'px';
+      }catch(e){}
+    };
+    resize();
+    try{frame.contentDocument.querySelectorAll('img').forEach(img=>img.addEventListener('load',resize));}catch(e){}
+  },{once:true});
+}
 function dataUrlBlob(dataUrl){let [meta,b64]=dataUrl.split(',');let mime=meta.match(/:(.*?);/)[1];let bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
 async function exportZip(){
   if(!window.JSZip){alert('Não foi possível carregar o gerador de ZIP. Verifique sua conexão.');return}
