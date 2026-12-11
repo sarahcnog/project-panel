@@ -172,7 +172,7 @@ function buildPublicHtml(p){
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${esc(p.name)} — Projeto de UX/UI Design.">
-  <title>${esc(p.name)} • UX/UI Designer</title>
+  <title>${esc(p.name)} • Sarah Castro Nogueira</title>
   <link rel="stylesheet" href="project.css">
 </head>
 <body>
