@@ -1,11 +1,10 @@
-CASE STUDIO — CABEÇALHO DO PROJETO
+CASE STUDIO — CABEÇALHOS EDITOR E PRÉVIA
 
-Alterações:
-- Removidos os botões “Visualizar” e “Exportar ZIP” do topo, ao lado do indicador de armazenamento.
-- Removido o botão duplicado “Pré-visualizar”.
-- Mantida a aba “Prévia” para alternar entre edição e visualização.
-- Encurtados os rótulos para “Prévia” e “Salvar”.
-- Ações do projeto alinhadas à direita em uma única linha em telas largas; em telas menores, podem quebrar linha para evitar sobreposição.
+Ajustes:
+- Editor e Prévia usam a mesma estrutura de cabeçalho.
+- Títulos e controles ficam alinhados pela base (bottom).
+- As ações permanecem agrupadas à direita.
+- Removido o seletor PT/EN do cabeçalho da Prévia.
 
 Atualização:
-Substitua index.html, app.js e styles.css pelos arquivos deste pacote. O project.css foi incluído sem alterações. Publique no GitHub e atualize com Ctrl + F5.
+Substitua index.html, styles.css e app.js pelos arquivos do pacote. O project.css está incluído sem alterações. Publique no GitHub e recarregue com Ctrl + F5.
