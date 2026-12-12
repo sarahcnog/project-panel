@@ -142,3 +142,61 @@
     margin-left:0;
   }
 }
+
+/* Separação visual entre o título e a explicação do controle de seção */
+.section-visibility-label > span {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+}
+.section-visibility-label > span > strong,
+.section-visibility-label > span > small {
+  display: block !important;
+  margin: 0 !important;
+}
+
+/* Posicionamento universal do botão de exclusão sobre todas as imagens anexadas */
+.image-preview-wrap {
+  position: relative !important;
+  display: inline-block !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin-top: 10px !important;
+  line-height: 0 !important;
+  vertical-align: top !important;
+}
+.image-preview-wrap > .image-preview {
+  display: block !important;
+  width: auto !important;
+  max-width: min(100%, 360px) !important;
+  max-height: 220px !important;
+  object-fit: contain !important;
+  border-radius: 8px !important;
+}
+.image-preview-wrap > .image-remove.icon-button {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 5 !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(32, 42, 51, .9) !important;
+  color: #fff !important;
+  font: 700 21px/1 Arial, sans-serif !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 5px rgba(0,0,0,.22) !important;
+}
+.image-preview-wrap > .image-remove.icon-button:hover {
+  background: #b42318 !important;
+}

@@ -1,10 +1,10 @@
-CASE STUDIO — CABEÇALHOS EDITOR E PRÉVIA
+CASE STUDIO — BOTÃO X SOBRE A IMAGEM
 
 Ajustes:
-- Editor e Prévia usam a mesma estrutura de cabeçalho.
-- Títulos e controles ficam alinhados pela base (bottom).
-- As ações permanecem agrupadas à direita.
-- Removido o seletor PT/EN do cabeçalho da Prévia.
+- O botão X agora fica sobreposto no canto superior direito da imagem.
+- Corrigido o preview das imagens de seção genéricas, que também passa a ter o botão X.
+- Aplicado o mesmo posicionamento para capa, logo do aviso, ícones do processo e imagens dos blocos de Key Features.
+- A função de exclusão foi preservada.
 
 Atualização:
-Substitua index.html, styles.css e app.js pelos arquivos do pacote. O project.css está incluído sem alterações. Publique no GitHub e recarregue com Ctrl + F5.
+Substitua app.js e styles.css pelos arquivos deste pacote. index.html e project.css estão incluídos sem alterações. Publique no GitHub e recarregue com Ctrl + F5.
