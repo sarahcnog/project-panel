@@ -20,7 +20,64 @@ const schema=[['identity','Identificação','Título, categoria e apresentação
 const blankText={pt:'',en:''};
 function makeProject(name='Novo projeto'){const sections={};schema.forEach(([id])=>sections[id]={title:{...blankText},text:{...blankText},image:'',alt:{...blankText},items:[]});sections.identity.title={pt:name,en:name};sections.identity.category={pt:'PROJETO • UX/UI DESIGN',en:'PROJECT • UX/UI DESIGN'};sections.identity.text={pt:'',en:''};sections.about.title={pt:'Sobre',en:'About'};sections.client.title={pt:'Cliente',en:'Client'};sections.challenge.title={pt:'Desafio',en:'Challenge'};sections.role.title={pt:'Meu papel',en:'My role'};sections.process.title={pt:'Processo de design',en:'Design process'};sections.disclaimer.title={pt:'',en:''};sections.system.title={pt:'Design System',en:'Design System'};sections.features.title={pt:'Key Features',en:'Key Features'};sections.prototype.title={pt:'Protótipo',en:'Prototype'};return{id:crypto.randomUUID(),name,status:'draft',updated:new Date().toISOString(),sections};}
 function seed(){let p=makeProject('Insumos');const s=p.sections;s.identity.category={pt:'PROJETO • UX/UI DESIGN',en:'PROJECT • UX/UI DESIGN'};s.identity.text={pt:'Centralização e padronização de dados para projetos de Engenharia Submarina.',en:'Centralizing and standardizing data for Subsea Engineering projects.'};s.about.text.pt='A aplicação é uma solução corporativa desenvolvida no contexto SaaS para a indústria de óleo e gás, atuando como um barramento único de entrada de dados para projetos de Engenharia Submarina.';s.about.text.en='This corporate SaaS application was developed for the oil and gas industry, serving as a single data-entry gateway for Subsea Engineering projects.';s.challenge.text.pt='Transformar um fluxo altamente técnico e complexo em uma experiência digital clara, eficiente e intuitiva.';s.challenge.text.en='Turning a highly technical and complex workflow into a clear, efficient and intuitive digital experience.';s.role.text.pt='Atuei como UI/UX Designer, traduzindo requisitos técnicos e regras de negócio em uma interface clara, funcional e centrada no usuário.';s.role.text.en='I worked as a UI/UX Designer, translating technical requirements and business rules into a clear, functional and user-centered interface.';s.process.items=[{title:{pt:'Descoberta',en:'Discovery'},text:{pt:'User Research\nEntrevistas',en:'User research\nInterviews'}},{title:{pt:'Definição',en:'Definition'},text:{pt:'Declaração do problema\nPrincipais dores',en:'Problem statement\nMain pain points'}},{title:{pt:'Ideação',en:'Ideation'},text:{pt:'Fluxos de usuário\nArquitetura',en:'User flows\nInformation architecture'}},{title:{pt:'Design',en:'Design'},text:{pt:'UI Design\nProtótipos',en:'UI design\nPrototypes'}},{title:{pt:'Testes',en:'Testing'},text:{pt:'Coleta de feedback\nMelhorias',en:'Feedback\nImprovements'}},{title:{pt:'Entrega',en:'Delivery'},text:{pt:'Handoff\nDocumentação',en:'Handoff\nDocumentation'}}];s.system.text.pt='O design system utilizado neste projeto não foi desenvolvido por mim, porém atuei diretamente no consumo e aplicação dele na criação das telas.';s.system.text.en='The design system used in this project was not created by me; however, I worked directly with it when designing the application screens.';s.features.text.pt='A aplicação foi projetada para viabilizar a entrada, organização e governança de dados técnicos ao longo do ciclo de vida dos projetos.';s.features.text.en='The application was designed to support the submission, organization and governance of technical data throughout the project lifecycle.';s.features.items=[{title:{pt:'Visão consolidada dos projetos',en:'Consolidated project overview'},text:{pt:'Cards expansíveis e indicadores de progresso.',en:'Expandable cards and progress indicators.'},image:''}];s.prototype.text={pt:'https://www.figma.com/',en:'https://www.figma.com/'};return p;}
-function projects(){try{return JSON.parse(localStorage.getItem(STORE))||[seed()]}catch{return[seed()]}}let data=projects();data.forEach(p=>{p.sections=p.sections||{};if(!p.sections.client)p.sections.client={title:{pt:'Cliente',en:'Client'},text:{pt:'',en:''},image:'',alt:{pt:'',en:''},items:[]};(p.sections?.features?.items||[]).forEach(it=>{it.highlights=it.highlights||[]});(p.sections?.process?.items||[]).forEach((it,i)=>{if(!it.icon)it.icon=defaultProcessIcon(i)});const identity=p.sections?.identity;if(identity&&!identity.category){const raw=identity.text||{pt:'',en:''};identity.category={pt:(raw.pt||'').split('\n')[0]||'PROJETO • UX/UI DESIGN',en:(raw.en||'').split('\n')[0]||'PROJECT • UX/UI DESIGN'};identity.text={pt:(raw.pt||'').split('\n').slice(1).join('\n'),en:(raw.en||'').split('\n').slice(1).join('\n')};}syncProjectName(p);});function persist(){try{localStorage.setItem(STORE,JSON.stringify(data));$('#saveState').textContent='● Salvo localmente';return true}catch(error){console.error('Falha ao salvar o rascunho:',error);$('#saveState').textContent='⚠ Não foi possível salvar — espaço do navegador insuficiente';return false;}}
+function projects(){try{return JSON.parse(localStorage.getItem(STORE))||[seed()]}catch{return[seed()]}}let data=projects();
+function normalizeProject(p){p.sections=p.sections||{};if(!p.sections.client)p.sections.client={title:{pt:'Cliente',en:'Client'},text:{pt:'',en:''},image:'',alt:{pt:'',en:''},items:[]};(p.sections?.features?.items||[]).forEach(it=>{it.highlights=it.highlights||[]});(p.sections?.process?.items||[]).forEach((it,i)=>{if(!it.icon)it.icon=defaultProcessIcon(i)});const identity=p.sections?.identity;if(identity&&!identity.category){const raw=identity.text||{pt:'',en:''};identity.category={pt:(raw.pt||'').split('\\n')[0]||'PROJETO • UX/UI DESIGN',en:(raw.en||'').split('\\n')[0]||'PROJECT • UX/UI DESIGN'};identity.text={pt:(raw.pt||'').split('\\n').slice(1).join('\\n'),en:(raw.en||'').split('\\n').slice(1).join('\\n')};}syncProjectName(p)}
+data.forEach(normalizeProject);
+const DB_NAME='case-studio-database',DB_VERSION=1,DB_STORE='appData';
+let db=null,storageMode='indexeddb',saveQueue=Promise.resolve();
+const dbReady=new Promise(resolve=>{
+  if(!('indexedDB' in window)){storageMode='localstorage';resolve(false);return}
+  const request=indexedDB.open(DB_NAME,DB_VERSION);
+  request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains(DB_STORE))database.createObjectStore(DB_STORE,{keyPath:'id'})};
+  request.onsuccess=()=>{
+    db=request.result;
+    const tx=db.transaction(DB_STORE,'readonly');
+    const get=tx.objectStore(DB_STORE).get('projects');
+    get.onsuccess=()=>{
+      if(Array.isArray(get.result?.value)){
+        data=get.result.value;
+        data.forEach(normalizeProject);
+        $('#saveState').textContent='● Dados carregados do armazenamento local';
+        resolve(true);
+        if(!$('#projectsView')?.classList.contains('hidden'))renderProjects();
+        if(!$('#editorView')?.classList.contains('hidden'))renderFields();
+      }else{
+        const migrate=db.transaction(DB_STORE,'readwrite');
+        migrate.objectStore(DB_STORE).put({id:'projects',value:data});
+        migrate.oncomplete=()=>{try{localStorage.removeItem(STORE)}catch(e){};$('#saveState').textContent='● Projetos migrados para armazenamento ampliado';resolve(true)};
+        migrate.onerror=()=>{console.error('Falha na migração para IndexedDB.',migrate.error);storageMode='localstorage';resolve(false)};
+        migrate.onabort=()=>{storageMode='localstorage';resolve(false)};
+      }
+    };
+    get.onerror=()=>{console.error('Falha ao ler IndexedDB.',get.error);storageMode='localstorage';resolve(false)};
+  };
+  request.onerror=()=>{console.error('IndexedDB indisponível.',request.error);storageMode='localstorage';resolve(false)};
+});
+async function persist(){
+  $('#saveState').textContent='● Salvando…';
+  try{
+    await dbReady;
+    if(storageMode==='indexeddb'&&db){
+      const snapshot=data;
+      saveQueue=saveQueue.then(()=>new Promise((resolve,reject)=>{
+        const tx=db.transaction(DB_STORE,'readwrite');
+        tx.objectStore(DB_STORE).put({id:'projects',value:snapshot});
+        tx.oncomplete=()=>resolve(true);
+        tx.onerror=()=>reject(tx.error||new Error('Falha ao gravar no IndexedDB'));
+        tx.onabort=()=>reject(tx.error||new Error('Gravação cancelada'));
+      }));
+      await saveQueue;
+    }else{
+      localStorage.setItem(STORE,JSON.stringify(data));
+    }
+    $('#saveState').textContent='● Salvo localmente';
+    return true;
+  }catch(error){
+    console.error('Falha ao salvar o rascunho:',error);
+    $('#saveState').textContent='⚠ Não foi possível salvar. Verifique o espaço disponível no navegador.';
+    return false;
+  }
+}
 function compressImageDataUrl(dataUrl,maxSide=2400,quality=.92){return new Promise(resolve=>{if(typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/'))return resolve(dataUrl);const image=new Image();image.onload=()=>{try{const scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL('image/webp',quality);resolve(compressed.length<dataUrl.length?compressed:dataUrl)}catch(error){resolve(dataUrl)}};image.onerror=()=>resolve(dataUrl);image.src=dataUrl})}
 async function optimizeProjectImages(){let changed=false;const visit=async value=>{if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=await visit(value[i]);return value}if(value&&typeof value==='object'){for(const key of Object.keys(value))value[key]=await visit(value[key]);return value}if(typeof value==='string'&&value.startsWith('data:image/')){const compressed=await compressImageDataUrl(value);if(compressed!==value)changed=true;return compressed}return value};for(const project of data)await visit(project);return changed}
 // Não reprocessar imagens já salvas: isso poderia reduzir a qualidade novamente.
@@ -29,7 +86,7 @@ function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');s
 if($('#loginForm')) $('#loginForm').addEventListener('submit',e=>e.preventDefault());
 function switchView(v){$$('.view').forEach(x=>x.classList.add('hidden'));$('#'+v+'View').classList.remove('hidden');$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('#pageTitle').textContent=({projects:'Meus projetos',editor:'Editor de conteúdo',preview:'Pré-visualização'})[v];if(v==='projects'){refreshProjects();renderProjects()}if(v==='preview')renderPreview();}
 $$('.nav-item').forEach(b=>b.onclick=()=>switchView(b.dataset.view));$('#newProject').onclick=()=>{let p=makeProject();data.unshift(p);currentId=p.id;persist();openEditor();};
-function refreshProjects(){try{const latest=JSON.parse(localStorage.getItem(STORE));if(Array.isArray(latest))data=latest;}catch(error){console.warn('Não foi possível atualizar a lista de projetos.',error)}}
+function refreshProjects(){/* Os projetos são mantidos em memória e persistidos no IndexedDB. */}
 function renderProjects(){ $('#totalProjects').textContent=data.length;$('#publishedProjects').textContent=data.filter(p=>p.status==='published').length;$('#draftProjects').textContent=data.filter(p=>p.status!=='published').length;$('#projectList').innerHTML=data.map(p=>`<article class="project-card"><div class="project-cover" style="position:relative;overflow:hidden">${p.sections?.identity?.image?`<img src="${esc(p.sections.identity.image)}" alt="Capa do projeto ${esc(p.name)}" style="display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0">`:esc(p.name.slice(0,2).toUpperCase())}</div><div style="display:flex;justify-content:space-between;gap:8px"><h4>${esc(p.name)}</h4><span class="status ${p.status==='published'?'published':''}">${p.status==='published'?'Publicado':'Rascunho'}</span></div><div class="project-meta">Atualizado em ${new Date(p.updated).toLocaleDateString('pt-BR')}</div><div class="card-actions"><button class="secondary" data-edit="${p.id}">Editar</button><button class="secondary" data-duplicate="${p.id}">Duplicar</button><button class="danger" data-delete="${p.id}">×</button></div></article>`).join('');$$('[data-edit]').forEach(b=>b.onclick=()=>{currentId=b.dataset.edit;openEditor()});$$('[data-duplicate]').forEach(b=>b.onclick=()=>{let cp=JSON.parse(JSON.stringify(data.find(p=>p.id===b.dataset.duplicate)));cp.id=crypto.randomUUID();cp.name+=' (cópia)';cp.status='draft';data.unshift(cp);persist();renderProjects();toast('Projeto duplicado.')});$$('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Excluir este projeto do armazenamento local?')){data=data.filter(p=>p.id!==b.dataset.delete);persist();renderProjects()}})}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openEditor(){switchView('editor');$('#editorProjectTitle').textContent=current().name;renderNav();renderFields()}
@@ -117,7 +174,7 @@ function renderFields(){
 }
 function syncProjectName(project){if(!project?.sections?.identity?.title)return;const names=project.sections.identity.title;const primary=(names.pt||'').trim();const secondary=(names.en||'').trim();project.name=primary||secondary||'Novo projeto';}
 function readImageOriginal(file,cb){if(!file)return;if(file.size>8*1024*1024){alert('Use imagens de até 8 MB. A imagem será armazenada e exportada sem compressão.');return}const reader=new FileReader();reader.onload=()=>cb(reader.result);reader.readAsDataURL(file)}function readImage(file,cb){if(!file)return;if(file.size>8*1024*1024){alert('Use imagens de até 8 MB. Elas serão compactadas automaticamente antes de salvar.');return}let r=new FileReader();r.onload=async()=>{const compressed=await compressImageDataUrl(r.result);cb(compressed)};r.readAsDataURL(file)}function touch(){const project=current();if(!project)return false;syncProjectName(project);project.updated=new Date().toISOString();return persist()}
-$$('[data-lang]').forEach(b=>b.onclick=()=>{language=b.dataset.lang;$$('[data-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderFields()});$$('[data-preview-lang]').forEach(b=>b.onclick=()=>{previewLanguage=b.dataset.previewLang;$$('[data-preview-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderPreview()});$('#saveDraft').onclick=()=>{if(touch()){refreshProjects();toast('Rascunho salvo neste navegador.')}else toast('Não foi possível salvar. O armazenamento do navegador está cheio; as alterações continuam nesta sessão, mas não feche a página. Exporte seus projetos ou remova imagens para liberar espaço.')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};
+$$('[data-lang]').forEach(b=>b.onclick=()=>{language=b.dataset.lang;$$('[data-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderFields()});$$('[data-preview-lang]').forEach(b=>b.onclick=()=>{previewLanguage=b.dataset.previewLang;$$('[data-preview-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderPreview()});$('#saveDraft').onclick=async()=>{if(await touch()){refreshProjects();toast('Rascunho salvo neste navegador.')}else toast('Não foi possível salvar. Exporte um backup e verifique o espaço disponível no navegador antes de fechar a página.')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};
 function renderPreview(){
   const p=current();
   const canvas=$('#previewCanvas');
