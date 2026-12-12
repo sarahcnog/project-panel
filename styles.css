@@ -59,3 +59,35 @@
  .status-field { min-width:calc(50% - 6px); }
  .status-field select { width:100%; }
 }
+
+/* Cabeçalho do projeto: ações em uma única linha à direita */
+.editor-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+.editor-head > div:first-child { flex:1 1 auto; min-width:220px; }
+.editor-actions {
+  display:flex;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  white-space:nowrap;
+}
+.editor-actions .workspace-tab,
+.editor-actions .secondary,
+.editor-actions .primary { white-space:nowrap; padding:10px 12px; font-size:12px; }
+.status-field { flex:0 0 132px; min-width:132px; }
+.status-field select { width:100%; min-width:0; padding:9px 25px 9px 10px; font-size:12px; }
+.top-actions { justify-content:flex-end; }
+@media(max-width:1050px) {
+  .editor-head { align-items:flex-start; flex-direction:column; gap:14px; }
+  .editor-head > div:first-child { width:100%; }
+  .editor-actions { width:100%; justify-content:flex-end; flex-wrap:wrap; }
+}
+@media(max-width:620px) {
+  .editor-actions { justify-content:flex-start; }
+}

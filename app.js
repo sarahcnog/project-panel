@@ -93,8 +93,8 @@ const projectName=current()?.name||'';
 $('#breadcrumb').classList.toggle('is-project',v!=='projects');
 $('#breadcrumbCurrent').textContent=v==='projects'?'Meus projetos':projectName;
 $('#breadcrumbCurrent').insertAdjacentText('beforeend',v==='editor'?' / Editor':v==='preview'?' / Pré-visualização':'');
-$('#previewTop').classList.toggle('hidden',v==='preview'||v==='projects');
-$('#exportTop').classList.toggle('hidden',v==='projects');
+
+
 $$('[data-workspace-view]').forEach(b=>b.classList.toggle('selected',b.dataset.workspaceView===v));
 if(v==='projects'){refreshProjects();renderProjects()}
 if(v==='preview')renderPreview();
@@ -193,7 +193,7 @@ function renderFields(){
 function renderPreviewIfVisible(){if(!$('#previewView')?.classList.contains('hidden'))renderPreview()}
 function syncProjectName(project){if(!project?.sections?.identity?.title)return;const names=project.sections.identity.title;const primary=(names.pt||'').trim();const secondary=(names.en||'').trim();project.name=primary||secondary||'Novo projeto';}
 function readImageOriginal(file,cb){if(!file)return;if(file.size>8*1024*1024){alert('Use imagens de até 8 MB. A imagem será armazenada e exportada sem compressão.');return}const reader=new FileReader();reader.onload=()=>cb(reader.result);reader.readAsDataURL(file)}function readImage(file,cb){if(!file)return;if(file.size>8*1024*1024){alert('Use imagens de até 8 MB. Elas serão compactadas automaticamente antes de salvar.');return}let r=new FileReader();r.onload=async()=>{const compressed=await compressImageDataUrl(r.result);cb(compressed)};r.readAsDataURL(file)}function touch(){const project=current();if(!project)return false;syncProjectName(project);project.updated=new Date().toISOString();return persist()}
-$$('[data-lang]').forEach(b=>b.onclick=()=>{language=b.dataset.lang;$$('[data-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderFields()});$$('[data-preview-lang]').forEach(b=>b.onclick=()=>{previewLanguage=b.dataset.previewLang;$$('[data-preview-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderPreview()});$('#saveDraft').onclick=async()=>{if(await touch()){refreshProjects();toast('Rascunho salvo neste navegador.')}else toast('Não foi possível salvar. Exporte um backup e verifique o espaço disponível no navegador antes de fechar a página.')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};
+$$('[data-lang]').forEach(b=>b.onclick=()=>{language=b.dataset.lang;$$('[data-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderFields()});$$('[data-preview-lang]').forEach(b=>b.onclick=()=>{previewLanguage=b.dataset.previewLang;$$('[data-preview-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderPreview()});$('#saveDraft').onclick=async()=>{if(await touch()){refreshProjects();toast('Rascunho salvo neste navegador.')}else toast('Não foi possível salvar. Exporte um backup e verifique o espaço disponível no navegador antes de fechar a página.')};
 function renderPreview(){
   const p=current();
   const canvas=$('#previewCanvas');
@@ -316,8 +316,8 @@ function renderFeatures(x){if(!hasContent(x))return '';return `<section class="p
 function renderPrototype(x){let url=x?.text?.pt||x?.text?.en||'';if(!url)return '';let labelPt=x.title?.pt||'Protótipo',labelEn=x.title?.en||'Prototype';return `<div class="prototype-wrap"><a class="prototype" href="${attr(url)}" target="_blank" rel="noopener" data-pt="${attr(labelPt)}" data-en="${attr(labelEn)}">${esc(labelPt)}</a></div>`}
 function richText(value='',preserveLineBreaks=false){const lines=String(value).replace(/\r/g,'').split('\n');let out='',paragraph=[],listType='',listItems=[];const flushParagraph=()=>{if(paragraph.length){out+=`<p>${paragraph.map(esc).join(preserveLineBreaks?'<br>':' ')}</p>`;paragraph=[]}};const flushList=()=>{if(listItems.length){out+=`<${listType}>${listItems.map(item=>`<li>${esc(item)}</li>`).join('')}</${listType}>`;listItems=[];listType=''}};for(const raw of lines){const line=raw.trim();if(!line){flushParagraph();flushList();continue}const bullet=line.match(/^(?:[-*•‣▪]|\u2022)\s+(.+)$/);const numbered=line.match(/^\d+[.)]\s+(.+)$/);if(bullet||numbered){flushParagraph();const type=bullet?'ul':'ol';if(listType&&listType!==type)flushList();listType=type;listItems.push((bullet||numbered)[1]);}else{flushList();paragraph.push(line)}}flushParagraph();flushList();return out}function paragraphs(t){let pt=String(t?.pt||''),en=String(t?.en||'');if(!pt&&!en)return '';return `<div class="rich-text" data-rich-text data-pt="${attr(pt)}" data-en="${attr(en)}" data-pt-html="${attr(richText(pt))}" data-en-html="${attr(richText(en))}">${richText(pt)}</div>`}
 function hasContent(x){return !!(x&&(x.text?.pt||x.text?.en||x.image||(x.items||[]).length))}
-$('#exportTop').onclick=exportZip;$('#exportEditor').onclick=exportZip;
-$('#previewProjectButton')?.addEventListener('click',()=>switchView('preview'));
+$('#exportEditor').onclick=exportZip;
+
 $('#projectStatus')?.addEventListener('change',async e=>{
   const p=current();if(!p)return;
   p.status=e.target.value;
@@ -325,7 +325,7 @@ $('#projectStatus')?.addEventListener('change',async e=>{
   const ok=await touch();
   if(ok){renderProjects();toast(p.status==='published'?'Projeto marcado como publicado.':'Projeto marcado como rascunho.')}
   else toast('Não foi possível salvar o status.');
-});$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};
+});
 // Inicializa a listagem sem exigir autenticação.
 if(!currentId&&data.length) currentId=data[0].id;
 renderProjects();

@@ -1,0 +1,11 @@
+CASE STUDIO — CABEÇALHO DO PROJETO
+
+Alterações:
+- Removidos os botões “Visualizar” e “Exportar ZIP” do topo, ao lado do indicador de armazenamento.
+- Removido o botão duplicado “Pré-visualizar”.
+- Mantida a aba “Prévia” para alternar entre edição e visualização.
+- Encurtados os rótulos para “Prévia” e “Salvar”.
+- Ações do projeto alinhadas à direita em uma única linha em telas largas; em telas menores, podem quebrar linha para evitar sobreposição.
+
+Atualização:
+Substitua index.html, app.js e styles.css pelos arquivos deste pacote. O project.css foi incluído sem alterações. Publique no GitHub e atualize com Ctrl + F5.
