@@ -1,21 +1,42 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<base href="/project-panel/">
-
-<title>Case Studio — Painel administrativo</title>
-<link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case Studio — Painel administrativo</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div id="auth" class="auth-screen"><div class="auth-card"><div class="brand-mark">CS</div><p class="eyebrow">PORTFÓLIO • ADMINISTRAÇÃO</p><h1>Case Studio</h1><p class="muted">Entre no painel para gerenciar seus projetos.</p><form id="loginForm"><label for="password">Senha de acesso</label><input id="password" type="password" placeholder="Digite sua senha" autocomplete="current-password" required><button class="primary full">Entrar no painel <span>→</span></button><p id="loginError" class="error"></p></form><p class="tiny">Protótipo local. Consulte o README antes de publicar: a senha deste bloqueio visual não oferece segurança real no GitHub Pages.</p></div></div>
 <div id="app" class="app-shell hidden">
-<aside class="sidebar"><div class="brand"><div class="brand-mark">CS</div><div><b>Case Studio</b><small>PORTFOLIO MANAGER</small></div></div><div class="workspace-label">WORKSPACE</div><button class="nav-item active" data-view="projects"><span>▦</span> Projetos</button><button class="nav-item" data-view="editor"><span>✎</span> Editor de conteúdo</button><button class="nav-item" data-view="preview"><span>◉</span> Pré-visualização</button><div class="sidebar-bottom"><div class="profile"><div class="avatar">SC</div><div><b>Sarah</b><small>Administradora</small></div></div><button id="logout" class="logout">↪ Sair do painel</button></div></aside>
-<main class="main"><header class="topbar"><div><p class="eyebrow">ÁREA DE TRABALHO</p><h2 id="pageTitle">Meus projetos</h2></div><div class="top-actions"><span class="save-state" id="saveState">● Salvo localmente</span><button class="secondary" id="previewTop">Visualizar ↗</button><button class="primary" id="exportTop">↓ Exportar ZIP</button></div></header>
-<section id="projectsView" class="view"><div class="welcome-row"><div><h3>Seus cases, em um só lugar.</h3><p class="muted">Crie projetos usando a estrutura padrão do seu portfólio.</p></div><button class="primary" id="newProject">＋ Novo projeto</button></div><div class="stats"><div class="stat"><span>PROJETOS</span><b id="totalProjects">1</b></div><div class="stat"><span>PUBLICADOS</span><b id="publishedProjects">0</b></div><div class="stat"><span>RASCUNHOS</span><b id="draftProjects">1</b></div></div><div class="section-heading"><h3>Todos os projetos</h3><span class="muted">Organizados neste navegador</span></div><div id="projectList" class="project-grid"></div></section>
-<section id="editorView" class="view hidden"><div class="editor-head"><div><p class="eyebrow">EDIÇÃO DE CASE</p><h3 id="editorProjectTitle">Novo projeto</h3><p class="muted">Edite o conteúdo e suas traduções sem alterar o HTML manualmente.</p></div><div class="editor-actions"><button class="secondary" id="saveDraft">Salvar rascunho</button><button class="primary" id="exportEditor">Exportar ZIP ↓</button></div></div><div class="editor-layout"><nav class="section-nav" id="sectionNav"></nav><div class="editor-content"><div class="language-bar"><div><b>Idioma do conteúdo</b><small>Os textos de cada idioma são independentes.</small></div><div class="lang-switch"><button class="selected" data-lang="pt">PT</button><button data-lang="en">EN</button></div></div><div id="fields"></div></div></div></section>
-<section id="previewView" class="view hidden"><div class="preview-toolbar"><div><p class="eyebrow">VISUALIZAÇÃO</p><h3>Prévia do seu case</h3></div><div class="lang-switch"><button class="selected" data-preview-lang="pt">PT</button><button data-preview-lang="en">EN</button></div></div><div id="previewCanvas" class="preview-canvas"></div></section>
+<header class="main-navbar">
+  <a class="navbar-brand" href="#" aria-label="Case Studio — Projetos" data-view="projects">
+    <span class="brand-mark">CS</span>
+    <span class="navbar-brand-copy"><b>Case Studio</b><small>PORTFOLIO MANAGER</small></span>
+  </a>
+  <nav class="main-nav" aria-label="Navegação principal">
+    <button class="nav-item active" data-view="projects"><span>▦</span> Projetos</button>
+  </nav>
+  <div class="navbar-admin">
+    <div class="avatar">SC</div>
+    <span><b>Sarah</b><small>Administradora</small></span>
+    <button id="logout" class="logout" type="button" title="Sair do painel" aria-label="Sair do painel">↪</button>
+  </div>
+</header>
+<main class="main">
+  <header class="topbar">
+    <div class="breadcrumb" id="breadcrumb">
+      <button type="button" id="breadcrumbProjects" class="breadcrumb-link">Projetos</button>
+      <span class="breadcrumb-separator">/</span>
+      <span id="breadcrumbCurrent">Meus projetos</span>
+    </div>
+    <div class="top-actions">
+      <span class="save-state" id="saveState">● Salvo localmente</span>
+      <button class="secondary" id="previewTop" type="button">Visualizar ↗</button>
+      <button class="primary" id="exportTop" type="button">↓ Exportar ZIP</button>
+    </div>
+  </header>
+  <section id="projectsView" class="view"><div class="welcome-row"><div><h3>Seus cases, em um só lugar.</h3><p class="muted">Crie projetos usando a estrutura padrão do seu portfólio.</p></div><button class="primary" id="newProject">＋ Novo projeto</button></div><div class="stats"><div class="stat"><span>PROJETOS</span><b id="totalProjects">1</b></div><div class="stat"><span>PUBLICADOS</span><b id="publishedProjects">0</b></div><div class="stat"><span>RASCUNHOS</span><b id="draftProjects">1</b></div></div><div class="section-heading"><h3>Todos os projetos</h3><span class="muted">Organizados neste navegador</span></div><div id="projectList" class="project-grid"></div></section>
+  <section id="editorView" class="view hidden"><div class="editor-head"><div><p class="eyebrow">EDIÇÃO DE CASE</p><h3 id="editorProjectTitle">Novo projeto</h3><p class="muted">Edite o conteúdo e suas traduções sem alterar o HTML manualmente.</p></div><div class="editor-actions"><button class="workspace-tab selected" type="button" data-workspace-view="editor">Editor</button><button class="workspace-tab" type="button" data-workspace-view="preview">Pré-visualização</button><label class="status-field" for="projectStatus"><span>Status do projeto</span><select id="projectStatus" aria-label="Status do projeto"><option value="draft">Rascunho</option><option value="published">Publicado</option></select></label><button class="secondary" id="previewProjectButton" type="button">◉ Pré-visualizar</button><button class="secondary" id="saveDraft">Salvar rascunho</button><button class="primary" id="exportEditor">Exportar ZIP ↓</button></div></div><div class="editor-layout"><nav class="section-nav" id="sectionNav"></nav><div class="editor-content"><div class="language-bar"><div><b>Idioma do conteúdo</b><small>Os textos de cada idioma são independentes.</small></div><div class="lang-switch"><button class="selected" data-lang="pt">PT</button><button data-lang="en">EN</button></div></div><div id="fields"></div></div></div></section>
+  <section id="previewView" class="view hidden"><div class="preview-toolbar"><div><p class="eyebrow">VISUALIZAÇÃO</p><h3>Prévia do seu case</h3></div><div class="editor-actions"><button class="workspace-tab" type="button" data-workspace-view="editor">Editor</button><button class="workspace-tab selected" type="button" data-workspace-view="preview">Pré-visualização</button><div class="lang-switch"><button class="selected" data-preview-lang="pt">PT</button><button data-preview-lang="en">EN</button></div></div></div><div id="previewCanvas" class="preview-canvas"></div></section>
 </main></div><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js"></script>
 </body></html>

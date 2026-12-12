@@ -84,12 +84,26 @@ async function optimizeProjectImages(){let changed=false;const visit=async value
 function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}function current(){return data.find(p=>p.id===currentId)}
 // Autenticação inicial desabilitada temporariamente.
 if($('#loginForm')) $('#loginForm').addEventListener('submit',e=>e.preventDefault());
-function switchView(v){$$('.view').forEach(x=>x.classList.add('hidden'));$('#'+v+'View').classList.remove('hidden');$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('#pageTitle').textContent=({projects:'Meus projetos',editor:'Editor de conteúdo',preview:'Pré-visualização'})[v];if(v==='projects'){refreshProjects();renderProjects()}if(v==='preview')renderPreview();}
-$$('.nav-item').forEach(b=>b.onclick=()=>switchView(b.dataset.view));$('#newProject').onclick=()=>{let p=makeProject();data.unshift(p);currentId=p.id;persist();openEditor();};
+function switchView(v){
+if((v==='editor'||v==='preview')&&!current()){v='projects'}
+$$('.view').forEach(x=>x.classList.add('hidden'));
+$('#'+v+'View').classList.remove('hidden');
+$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v|| (v!=='projects'&&b.dataset.view==='projects')));
+const projectName=current()?.name||'';
+$('#breadcrumb').classList.toggle('is-project',v!=='projects');
+$('#breadcrumbCurrent').textContent=v==='projects'?'Meus projetos':projectName;
+$('#breadcrumbCurrent').insertAdjacentText('beforeend',v==='editor'?' / Editor':v==='preview'?' / Pré-visualização':'');
+$('#previewTop').classList.toggle('hidden',v==='preview'||v==='projects');
+$('#exportTop').classList.toggle('hidden',v==='projects');
+$$('[data-workspace-view]').forEach(b=>b.classList.toggle('selected',b.dataset.workspaceView===v));
+if(v==='projects'){refreshProjects();renderProjects()}
+if(v==='preview')renderPreview();
+}
+$$('.nav-item').forEach(b=>b.onclick=()=>switchView(b.dataset.view));$('#breadcrumbProjects')?.addEventListener('click',()=>switchView('projects'));$$('[data-view="projects"]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();switchView('projects')}));$$('[data-workspace-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.workspaceView)));$('#newProject').onclick=()=>{let p=makeProject();data.unshift(p);currentId=p.id;persist();openEditor();};
 function refreshProjects(){/* Os projetos são mantidos em memória e persistidos no IndexedDB. */}
 function renderProjects(){ $('#totalProjects').textContent=data.length;$('#publishedProjects').textContent=data.filter(p=>p.status==='published').length;$('#draftProjects').textContent=data.filter(p=>p.status!=='published').length;$('#projectList').innerHTML=data.map(p=>`<article class="project-card"><div class="project-cover" style="position:relative;overflow:hidden">${p.sections?.identity?.image?`<img src="${esc(p.sections.identity.image)}" alt="Capa do projeto ${esc(p.name)}" style="display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0">`:esc(p.name.slice(0,2).toUpperCase())}</div><div style="display:flex;justify-content:space-between;gap:8px"><h4>${esc(p.name)}</h4><span class="status ${p.status==='published'?'published':''}">${p.status==='published'?'Publicado':'Rascunho'}</span></div><div class="project-meta">Atualizado em ${new Date(p.updated).toLocaleDateString('pt-BR')}</div><div class="card-actions"><button class="secondary" data-edit="${p.id}">Editar</button><button class="secondary" data-duplicate="${p.id}">Duplicar</button><button class="danger" data-delete="${p.id}">×</button></div></article>`).join('');$$('[data-edit]').forEach(b=>b.onclick=()=>{currentId=b.dataset.edit;openEditor()});$$('[data-duplicate]').forEach(b=>b.onclick=()=>{let cp=JSON.parse(JSON.stringify(data.find(p=>p.id===b.dataset.duplicate)));cp.id=crypto.randomUUID();cp.name+=' (cópia)';cp.status='draft';data.unshift(cp);persist();renderProjects();toast('Projeto duplicado.')});$$('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Excluir este projeto do armazenamento local?')){data=data.filter(p=>p.id!==b.dataset.delete);persist();renderProjects()}})}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function openEditor(){switchView('editor');$('#editorProjectTitle').textContent=current().name;renderNav();renderFields()}
+function openEditor(){$('#editorProjectTitle').textContent=current().name;switchView('editor');$('#projectStatus').value=current().status||'draft';renderNav();renderFields()}
 function renderNav(){$('#sectionNav').innerHTML=schema.map(([id,label])=>`<button data-section="${id}" class="${activeSection===id?'active':''}">${label}</button>`).join('');$$('[data-section]').forEach(b=>b.onclick=()=>{activeSection=b.dataset.section;renderNav();renderFields()})}
 function field(label,key,placeholder='',multi=false){let val=current().sections[activeSection][key]?.[language]||'';return `<div class="field"><label>${label}</label>${multi?`<textarea data-key="${key}" data-lang="${language}" placeholder="${placeholder}">${esc(val)}</textarea><small class="help-text">Para criar tópicos, comece cada linha com - ou •. Para listas numeradas, use 1., 2., 3.</small>`:`<input data-key="${key}" data-lang="${language}" value="${esc(val)}" placeholder="${placeholder}">`}</div>`}
 function renderFields(){
@@ -302,7 +316,16 @@ function renderFeatures(x){if(!hasContent(x))return '';return `<section class="p
 function renderPrototype(x){let url=x?.text?.pt||x?.text?.en||'';if(!url)return '';let labelPt=x.title?.pt||'Protótipo',labelEn=x.title?.en||'Prototype';return `<div class="prototype-wrap"><a class="prototype" href="${attr(url)}" target="_blank" rel="noopener" data-pt="${attr(labelPt)}" data-en="${attr(labelEn)}">${esc(labelPt)}</a></div>`}
 function richText(value='',preserveLineBreaks=false){const lines=String(value).replace(/\r/g,'').split('\n');let out='',paragraph=[],listType='',listItems=[];const flushParagraph=()=>{if(paragraph.length){out+=`<p>${paragraph.map(esc).join(preserveLineBreaks?'<br>':' ')}</p>`;paragraph=[]}};const flushList=()=>{if(listItems.length){out+=`<${listType}>${listItems.map(item=>`<li>${esc(item)}</li>`).join('')}</${listType}>`;listItems=[];listType=''}};for(const raw of lines){const line=raw.trim();if(!line){flushParagraph();flushList();continue}const bullet=line.match(/^(?:[-*•‣▪]|\u2022)\s+(.+)$/);const numbered=line.match(/^\d+[.)]\s+(.+)$/);if(bullet||numbered){flushParagraph();const type=bullet?'ul':'ol';if(listType&&listType!==type)flushList();listType=type;listItems.push((bullet||numbered)[1]);}else{flushList();paragraph.push(line)}}flushParagraph();flushList();return out}function paragraphs(t){let pt=String(t?.pt||''),en=String(t?.en||'');if(!pt&&!en)return '';return `<div class="rich-text" data-rich-text data-pt="${attr(pt)}" data-en="${attr(en)}" data-pt-html="${attr(richText(pt))}" data-en-html="${attr(richText(en))}">${richText(pt)}</div>`}
 function hasContent(x){return !!(x&&(x.text?.pt||x.text?.en||x.image||(x.items||[]).length))}
-$('#exportTop').onclick=exportZip;$('#exportEditor').onclick=exportZip;$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};
+$('#exportTop').onclick=exportZip;$('#exportEditor').onclick=exportZip;
+$('#previewProjectButton')?.addEventListener('click',()=>switchView('preview'));
+$('#projectStatus')?.addEventListener('change',async e=>{
+  const p=current();if(!p)return;
+  p.status=e.target.value;
+  p.updated=new Date().toISOString();
+  const ok=await touch();
+  if(ok){renderProjects();toast(p.status==='published'?'Projeto marcado como publicado.':'Projeto marcado como rascunho.')}
+  else toast('Não foi possível salvar o status.');
+});$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};
 // Inicializa a listagem sem exigir autenticação.
 if(!currentId&&data.length) currentId=data[0].id;
 renderProjects();
