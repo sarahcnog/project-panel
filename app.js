@@ -60,7 +60,7 @@ function renderFields(){
         block+=`<div class="field"><label>Ícone da etapa (opcional)</label><input type="file" data-process-icon="${i}" accept="image/*">${it.icon?`<img class="image-preview" src="${it.icon}">`:''}</div>`;
       }
       if(activeSection==='features'){
-        block+=`<div class="field"><label>Imagem do bloco</label><input type="file" data-item-image="${i}" accept="image/*">${it.image?`<img class="image-preview" src="${it.image}">`:''}</div>
+        block+=`<div class="field"><label>Imagem do bloco</label><input type="file" data-feature-image="${i}" accept="image/*">${it.image?`<img class="image-preview" src="${it.image}">`:''}<small class="help-text">Imagem original preservada, sem compressão automática. Para facilitar o salvamento, prefira arquivos otimizados e com até 2 MB.</small></div>
         <div class="highlights-editor">
           <div class="section-heading"><h4>Highlights deste bloco</h4><button class="add-button" data-add-highlight="${i}">＋ Adicionar highlight</button></div>
           <p class="help-text">Adicione os pequenos cards de destaque relacionados a esta tela ou funcionalidade. Cada highlight tem sua própria tradução.</p>`;
@@ -112,10 +112,11 @@ function renderFields(){
   $('#disclaimerLogo')?.addEventListener('change',e=>readImage(e.target.files[0],v=>{sec.logo=v;renderFields();touch()}));
   $('#removeDisclaimerLogo')?.addEventListener('click',()=>{sec.logo='';renderFields();touch()});
   $$('[data-item-image]').forEach(el=>el.onchange=()=>readImage(el.files[0],v=>{sec.items[+el.dataset.itemImage].image=v;renderFields();touch()}));
+  $$('[data-feature-image]').forEach(el=>el.onchange=()=>readImageOriginal(el.files[0],v=>{sec.items[+el.dataset.featureImage].image=v;renderFields();touch()}));
   $$('[data-process-icon]').forEach(el=>el.onchange=()=>readImage(el.files[0],v=>{sec.items[+el.dataset.processIcon].icon=v;renderFields();touch()}));
 }
 function syncProjectName(project){if(!project?.sections?.identity?.title)return;const names=project.sections.identity.title;const primary=(names.pt||'').trim();const secondary=(names.en||'').trim();project.name=primary||secondary||'Novo projeto';}
-function readImage(file,cb){if(!file)return;if(file.size>8*1024*1024){alert('Use imagens de até 8 MB. Elas serão compactadas automaticamente antes de salvar.');return}let r=new FileReader();r.onload=async()=>{const compressed=await compressImageDataUrl(r.result);cb(compressed)};r.readAsDataURL(file)}function touch(){const project=current();if(!project)return false;syncProjectName(project);project.updated=new Date().toISOString();return persist()}
+function readImageOriginal(file,cb){if(!file)return;if(file.size>8*1024*1024){alert('Use imagens de até 8 MB. A imagem será armazenada e exportada sem compressão.');return}const reader=new FileReader();reader.onload=()=>cb(reader.result);reader.readAsDataURL(file)}function readImage(file,cb){if(!file)return;if(file.size>8*1024*1024){alert('Use imagens de até 8 MB. Elas serão compactadas automaticamente antes de salvar.');return}let r=new FileReader();r.onload=async()=>{const compressed=await compressImageDataUrl(r.result);cb(compressed)};r.readAsDataURL(file)}function touch(){const project=current();if(!project)return false;syncProjectName(project);project.updated=new Date().toISOString();return persist()}
 $$('[data-lang]').forEach(b=>b.onclick=()=>{language=b.dataset.lang;$$('[data-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderFields()});$$('[data-preview-lang]').forEach(b=>b.onclick=()=>{previewLanguage=b.dataset.previewLang;$$('[data-preview-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderPreview()});$('#saveDraft').onclick=()=>{if(touch()){refreshProjects();toast('Rascunho salvo neste navegador.')}else toast('Não foi possível salvar. O armazenamento do navegador está cheio; as alterações continuam nesta sessão, mas não feche a página. Exporte seus projetos ou remova imagens para liberar espaço.')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};$('#previewTop').onclick=()=>{if(!currentId)currentId=data[0]?.id;switchView('preview')};
 function renderPreview(){
   const p=current();
