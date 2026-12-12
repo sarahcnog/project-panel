@@ -308,3 +308,22 @@ body {
   color: #555B60;
   margin: 0;
 }
+
+
+.image-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+}
+.image-preview-wrap .image-preview {
+  display: block;
+  max-width: min(100%, 360px);
+  max-height: 220px;
+  object-fit: contain;
+}
+.image-remove {
+  width: auto;
+  padding: 7px 12px;
+}
