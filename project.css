@@ -214,35 +214,28 @@ body {
   margin-top: 18px;
 }
 .footer-social-link {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  background: var(--yellow);
+  border-radius: 0;
+  background: transparent;
   color: var(--deep);
   text-decoration: none;
-  box-shadow: 0 2px 8px rgba(32, 42, 51, .10);
+  box-shadow: none;
   transition: transform .18s ease, box-shadow .18s ease;
 }
-.footer-social-link:first-child { border-radius: 12px; }
+
 .footer-social-link:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 13px rgba(32, 42, 51, .16);
 }
-.footer-social-link svg {
-  width: 24px;
-  height: 24px;
-  fill: currentColor;
-  stroke: none;
-}
-.footer-social-link:last-child svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.footer-social-link img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
 }
 .footer {
   flex-direction: column;
