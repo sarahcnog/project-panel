@@ -13,3 +13,5 @@ Na página pública, o texto introdutório agora aparece abaixo do título e aci
 
 ATUALIZAÇÃO
 Substitua os arquivos do pacote no repositório, publique no GitHub Pages e atualize a página com Ctrl + F5. Os dados já existentes dos projetos são preservados. A nova seção começa vazia e pode ser preenchida no editor.
+
+Nova seção: Tipografia. Ela aparece logo após Paleta de cores e permite inserir imagem, texto introdutório e blocos com título e descrição em português e inglês.
