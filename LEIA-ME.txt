@@ -1,11 +1,14 @@
-CASE STUDIO — TAMANHO DA FOTO DA PERSONA
+CASE STUDIO — DEMOGRAFIA DA PERSONA COM SEIS CAMPOS
 
-A área de foto da seção Persona foi ajustada para:
-- Largura: 240px
-- Altura: 360px
-- Ajuste da imagem: object-fit: cover, preservando proporções e preenchendo a área sem distorção.
+Campos disponíveis:
+- Idade / Age
+- Profissão / Profession
+- Localização / Location
+- Renda / Income
+- Nacionalidade / Nationality
+- Estilo de vida / Lifestyle
 
-Aplicado na pré-visualização e no CSS do HTML exportado.
+Cada campo possui inputs independentes em português e inglês. Os rótulos também mudam conforme o idioma selecionado. Valores antigos dos quatro campos originais são preservados. A seção continua respeitando o checkbox de exibição.
 
 Atualização:
-Substitua app.js e project.css no GitHub. styles.css e index.html estão incluídos sem alterações. Publique e atualize com Ctrl + F5.
+Substitua app.js e project.css no GitHub. styles.css e index.html estão incluídos no pacote. Publique e atualize com Ctrl + F5.

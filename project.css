@@ -508,31 +508,16 @@ body {
   color: var(--deep) !important;
 }
 
-/* Campos estruturados de demografia na edição da Persona */
+/* Demografia da Persona: seis campos localizados e responsivos */
 .persona-demographic-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 14px;
 }
-.persona-demographic-fields .field { margin: 0; }
-.persona-demographics-list p { margin: 0 0 6px; }
-.persona-demographics-list strong { font-weight: 700; }
+.persona-demographic-fields .field { margin: 0; min-width: 0; }
+@media (max-width: 900px) {
+  .persona-demographic-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 640px) {
   .persona-demographic-fields { grid-template-columns: 1fr; }
-}
-
-/* Área de foto da Persona: dimensões solicitadas */
-.persona-photo {
-  width: 240px !important;
-  height: 360px !important;
-  max-width: 100% !important;
-  aspect-ratio: auto !important;
-  object-fit: cover !important;
-  box-sizing: border-box !important;
-}
-@media (max-width: 760px) {
-  .persona-photo {
-    width: min(240px, 100%) !important;
-    height: 360px !important;
-  }
 }
