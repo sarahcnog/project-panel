@@ -1,21 +1,20 @@
-CASE STUDIO — NOVA SEÇÃO PERSONA
+CASE STUDIO — NOVA SEÇÃO DE LOGO
 
-Adicionada a seção Persona logo abaixo de Design System e antes de Key Features.
+Adicionada a seção “Logo” imediatamente após Persona e antes de Key Features.
 
-Campos editáveis com conteúdo independente em português e inglês:
-- Nome
-- Foto
-- Citação
-- Sobre
-- Demografia
-- Desejos & Necessidades
-- Frustrações
-
-A seção tem controle “Exibir esta seção”, é opcional e aparece na pré-visualização e no HTML exportado somente quando ativada. O layout público segue a referência: título centralizado, coluna lateral com nome/foto/citação e área de conteúdo em duas colunas. Em telas menores, adapta-se para uma coluna.
+Recursos:
+- Controle “Exibir esta seção” para ativar/desativar.
+- Título da seção com tradução PT/EN.
+- Texto introdutório opcional com tradução PT/EN.
+- Upload de uma imagem principal, com botão X para removê-la.
+- Blocos de conteúdo adicionáveis e removíveis.
+- Cada bloco tem título e descrição, ambos com campos independentes PT/EN.
+- A prévia e o HTML exportado incluem a seção automaticamente quando o checkbox está ativado.
+- Layout inspirado na referência: imagem à esquerda e blocos de texto à direita; responsivo em telas menores.
 
 Atualização:
 1. Faça backup dos arquivos atuais.
-2. Substitua app.js, styles.css e project.css pelos arquivos deste pacote. index.html está incluído, mas não precisa ser substituído se não houver alterações nele.
+2. Substitua app.js, styles.css e project.css pelos arquivos deste pacote. index.html está incluído para manter a versão alinhada.
 3. Publique no GitHub e atualize com Ctrl + F5.
 
-A estrutura é adicionada sem apagar os dados das demais seções.
+A seção é adicionada automaticamente aos projetos existentes, sem apagar os dados atuais.
