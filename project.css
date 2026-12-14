@@ -565,8 +565,8 @@ body {
 /* Seção de vídeos WEB e MOBILE */
 .videos-section { margin:34px 0 !important; }
 .videos-heading { display:flex; align-items:center; gap:22px; margin:0 0 24px; }
-.videos-heading > svg { width:120px; height:28px; flex:0 0 120px; }
-.videos-message { min-width:0; }
+.videos-heading > svg { width:145px; height:28px; flex:0 0 145px; overflow:visible; }
+.videos-message { min-width:0; flex:1; text-align:right; }
 .videos-message .rich-text { font-size:16px; line-height:1.5; color:var(--ink); }
 .videos-message .rich-text p { margin:0; }
 .videos-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px; }
