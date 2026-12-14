@@ -1,10 +1,17 @@
-CASE STUDIO — AJUSTE TIPOGRÁFICO PERSONA E LOGO
+CASE STUDIO — DEMOGRAFIA ESTRUTURADA NA PERSONA
 
-Alterações:
-- Títulos “Sobre”, “Demografia”, “Desejos & Necessidades” e “Frustrações” da seção Persona: 20px.
-- Títulos dos blocos da seção Logo: 20px.
+A seção Demografia agora tem quatro campos independentes:
+- Idade
+- Profissão
+- Localização
+- Renda
 
-O ajuste foi aplicado tanto ao CSS da pré-visualização quanto ao CSS exportado no projeto público.
+Cada campo possui valor independente em português e inglês. Na visualização pública, os rótulos aparecem em negrito e os valores usam a tipografia atual da Persona. Os rótulos também são traduzidos conforme o idioma da página.
+
+Compatibilidade:
+- Os textos demográficos antigos não são apagados.
+- Se um projeto já tinha a demografia em texto livre e ainda não preencheu os novos campos, o conteúdo antigo continua aparecendo como alternativa.
+- A seção continua respeitando o checkbox “Exibir esta seção”.
 
 Atualização:
-Substitua app.js e project.css no GitHub. styles.css e index.html estão incluídos sem alterações. Publique e atualize com Ctrl + F5.
+Substitua app.js e project.css no GitHub. styles.css e index.html estão incluídos sem alterações estruturais. Publique e atualize com Ctrl + F5.

@@ -488,3 +488,35 @@ body {
 .logo-guideline-item h3 {
   font-size: 20px !important;
 }
+
+/* Tipografia revisada: títulos internos de Persona e Logo em 17px */
+.persona-info h3,
+.logo-guideline-item h3 {
+  font-size: 17px !important;
+}
+
+/* Título principal da Persona igual aos títulos padrão das demais seções (.panel h2) */
+.persona-title {
+  margin: 0 0 20px !important;
+  text-align: center !important;
+  text-transform: uppercase !important;
+  font-family: inherit !important;
+  font-size: clamp(19px, 1.8vw, 24px) !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.02em !important;
+  color: var(--deep) !important;
+}
+
+/* Campos estruturados de demografia na edição da Persona */
+.persona-demographic-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.persona-demographic-fields .field { margin: 0; }
+.persona-demographics-list p { margin: 0 0 6px; }
+.persona-demographics-list strong { font-weight: 700; }
+@media (max-width: 640px) {
+  .persona-demographic-fields { grid-template-columns: 1fr; }
+}
