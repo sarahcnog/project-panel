@@ -156,35 +156,45 @@
   margin: 0 !important;
 }
 
-/* Posicionamento universal do botão de exclusão sobre todas as imagens anexadas */
+/* Botão de exclusão sobreposto à imagem: layout em grid para evitar cair abaixo dela */
+#fields .image-preview-wrap,
 .image-preview-wrap {
   position: relative !important;
-  display: inline-block !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, max-content) !important;
+  grid-template-rows: minmax(0, max-content) !important;
   width: fit-content !important;
   max-width: 100% !important;
-  margin-top: 10px !important;
+  margin: 10px 0 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  align-items: start !important;
+  justify-items: start !important;
   line-height: 0 !important;
-  vertical-align: top !important;
 }
-.image-preview-wrap > .image-preview {
+.image-preview-wrap > img.image-preview {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
   display: block !important;
   width: auto !important;
   max-width: min(100%, 360px) !important;
   max-height: 220px !important;
+  margin: 0 !important;
   object-fit: contain !important;
   border-radius: 8px !important;
 }
-.image-preview-wrap > .image-remove.icon-button {
-  position: absolute !important;
-  top: 8px !important;
-  right: 8px !important;
-  left: auto !important;
-  bottom: auto !important;
-  z-index: 5 !important;
+.image-preview-wrap > button.image-remove.icon-button {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  justify-self: end !important;
+  align-self: start !important;
+  position: relative !important;
+  inset: auto !important;
+  z-index: 10 !important;
   width: 30px !important;
   height: 30px !important;
   min-width: 30px !important;
-  margin: 0 !important;
+  margin: 8px !important;
   padding: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -197,6 +207,6 @@
   cursor: pointer !important;
   box-shadow: 0 1px 5px rgba(0,0,0,.22) !important;
 }
-.image-preview-wrap > .image-remove.icon-button:hover {
+.image-preview-wrap > button.image-remove.icon-button:hover {
   background: #b42318 !important;
 }
