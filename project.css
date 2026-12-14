@@ -580,3 +580,11 @@ body {
 .video-cover-placeholder { display:grid; place-items:center; width:100%; height:100%; }
 .video-cover-placeholder svg { width:150px; height:auto; }
 @media(max-width:760px) { .videos-heading { align-items:flex-start; flex-direction:column; gap:12px; } .videos-grid { grid-template-columns:1fr; gap:22px; } }
+
+.video-editor-list { display:grid; gap:16px; margin:18px 0; }
+.video-editor-card { border:1px solid var(--line); border-radius:12px; padding:18px; background:#fff; }
+.video-editor-card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; color:var(--deep); }
+.video-editor-card .field:last-child { margin-bottom:0; }
+.video-details { margin-top:10px; text-align:left; }
+.video-meta { margin:4px 0 !important; font-size:14px !important; line-height:1.45 !important; color:var(--ink) !important; }
+.video-meta strong { color:var(--deep); }

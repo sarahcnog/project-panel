@@ -1,21 +1,17 @@
-CASE STUDIO — NOVA SEÇÃO FLUXO
+CASE STUDIO — ATUALIZAÇÃO DA SEÇÃO VÍDEOS
 
-O pacote adiciona a seção “Fluxo” imediatamente após “Design System” na lista do editor e na página pública/exportada.
+Esta versão transforma cada vídeo em um bloco independente.
 
-A seção segue a estrutura do Design System:
-- controle para exibir ou ocultar a seção;
-- título e conteúdo com versões em português e inglês;
-- imagem independente para cada idioma;
-- texto alternativo independente para cada idioma.
+Novidades:
+- Adicionar e remover blocos de vídeo.
+- Cada bloco possui título em português e inglês, capa, link, áudio e legenda.
+- Áudio e legenda possuem campos separados para português e inglês.
+- Na página pública, a capa abre o link do vídeo em uma nova aba.
+- As informações de áudio e legenda acompanham o idioma selecionado no portfólio.
+- Os vídeos WEB e MOBILE já cadastrados são convertidos automaticamente em blocos na primeira abertura, preservando capa e link.
 
-COMO CADASTRAR AS IMAGENS
-1. Abra a seção Fluxo no editor.
-2. Com Português selecionado, envie a imagem em “Imagem do fluxo (PT)”.
-3. Troque o idioma do editor para Inglês.
-4. Envie a imagem em “Imagem do fluxo (EN)”.
-5. Preencha os textos alternativos correspondentes, se desejar.
-
-Na página pública, a imagem acompanha o idioma selecionado. Se um dos idiomas ainda não tiver imagem, será usada a imagem cadastrada no outro idioma como alternativa.
-
-ATUALIZAÇÃO
-Substitua os arquivos do projeto pelos arquivos deste pacote, mantendo os nomes e caminhos. Publique no GitHub Pages e atualize o navegador com Ctrl + F5.
+Para atualizar:
+1. Faça backup dos arquivos atuais.
+2. Extraia este ZIP e substitua os arquivos correspondentes no repositório.
+3. Não limpe os dados do navegador; os dados existentes são migrados automaticamente.
+4. Publique no GitHub Pages e atualize a página com Ctrl + F5.
