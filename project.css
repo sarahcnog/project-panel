@@ -588,3 +588,7 @@ body {
 .video-details { margin-top:10px; text-align:left; }
 .video-meta { margin:4px 0 !important; font-size:14px !important; line-height:1.45 !important; color:var(--ink) !important; }
 .video-meta strong { color:var(--deep); }
+
+.video-editor-card-head .video-remove-button { margin-left:auto; display:inline-flex; flex:0 0 auto; }
+
+.video-editor-card-head .video-remove-button { margin-left:auto; display:inline-flex; flex:0 0 auto; }

@@ -277,3 +277,10 @@
 @media (max-width: 640px) {
   .persona-demographic-fields { grid-template-columns: 1fr; }
 }
+
+/* Ação de remover vídeo alinhada à direita no editor */
+.video-editor-card-head .video-remove-button {
+  margin-left: auto;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
