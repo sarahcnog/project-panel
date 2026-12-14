@@ -1,18 +1,15 @@
-CASE STUDIO — DEMOGRAFIA DA PERSONA COM SEIS CAMPOS
+CASE STUDIO — NOVA SEÇÃO PALETA DE CORES
 
-Campos disponíveis:
-- Idade / Age
-- Profissão / Profession
-- Localização / Location
-- Renda / Income
-- Nacionalidade / Nationality
-- Estilo de vida / Lifestyle
+Foi adicionada a seção opcional “Paleta de cores”, posicionada depois de Logo e antes de Key Features.
 
-Cada campo possui inputs independentes em português e inglês. Os rótulos também mudam conforme o idioma selecionado. Valores antigos dos quatro campos originais são preservados. A seção continua respeitando o checkbox de exibição.
+O editor permite:
+- Definir o título da seção em português e inglês.
+- Adicionar um texto introdutório opcional.
+- Enviar ou remover uma imagem, exibida à esquerda.
+- Adicionar e remover blocos de conteúdo com título e descrição em português e inglês.
+- Controlar a exibição da seção pelo checkbox de visibilidade.
 
-Atualização:
-Substitua app.js e project.css no GitHub. styles.css e index.html estão incluídos no pacote. Publique e atualize com Ctrl + F5.
+Na página pública, a seção segue a padronização visual da seção Logo e dos demais painéis: borda sutil, cantos arredondados, título principal padronizado e títulos/descrições dos blocos com a mesma hierarquia tipográfica. Em telas menores, imagem e conteúdo ficam empilhados.
 
-
-AJUSTE DESTA VERSÃO
-A foto da seção Persona agora usa 240 px de largura por 360 px de altura, mantendo o corte da imagem com object-fit: cover. O ajuste foi aplicado tanto ao CSS da página publicada quanto ao CSS incorporado ao painel/preview.
+ATUALIZAÇÃO
+Substitua os arquivos do pacote no repositório, publique no GitHub Pages e atualize a página com Ctrl + F5. Os dados já existentes dos projetos são preservados. A nova seção começa vazia e pode ser preenchida no editor.

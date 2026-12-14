@@ -521,3 +521,39 @@ body {
 @media (max-width: 640px) {
   .persona-demographic-fields { grid-template-columns: 1fr; }
 }
+
+
+/* Seção Paleta de cores — imagem à esquerda e blocos descritivos à direita */
+.palette-guidelines {
+  margin: 34px 0 !important;
+  padding: 30px 32px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  box-shadow: 0 5px 22px rgba(31,43,52,.035) !important;
+}
+.palette-guidelines-title {
+  margin: 0 0 20px !important;
+  text-align: center !important;
+  text-transform: uppercase !important;
+  font-family: inherit !important;
+  font-size: clamp(19px, 1.8vw, 24px) !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.02em !important;
+  color: var(--deep) !important;
+}
+.palette-guidelines-layout { display:grid; grid-template-columns:minmax(260px, 30%) minmax(0,1fr); gap:28px; align-items:center; }
+.palette-guidelines-visual { display:flex; align-items:center; justify-content:center; min-width:0; }
+.palette-guidelines-visual img { display:block; width:100%; max-width:380px; max-height:440px; object-fit:contain; }
+.palette-guidelines-content { min-width:0; }
+.palette-guideline-item { margin:0 0 18px; }
+.palette-guideline-item:last-child { margin-bottom:0; }
+.palette-guideline-item h3 { margin:0 0 2px; font-size:17px; line-height:1.25; font-weight:700; color:var(--deep); }
+.palette-guideline-item .rich-text { font-size:16px; line-height:1.35; color:var(--ink); }
+.palette-guideline-item .rich-text p { margin:0 0 8px; }
+@media(max-width:760px) {
+  .palette-guidelines { padding:22px 18px !important; border-radius:10px !important; }
+  .palette-guidelines-layout { grid-template-columns:1fr; gap:20px; }
+  .palette-guidelines-visual img { max-height:320px; }
+}
