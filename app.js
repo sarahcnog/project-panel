@@ -216,7 +216,7 @@ function renderFields(){
       <div class="field"><label>Sobre (${language.toUpperCase()})</label><textarea data-key="about" data-lang="${language}" placeholder="Contexto e história da persona...">${esc(sec.about?.[language]||'')}</textarea></div>
       <div class="field"><label>Demografia</label>
         <div class="persona-demographic-fields">
-          ${[['age','Idade','Age'],['profession','Profissão','Profession'],['location','Localização','Location'],['income','Renda','Income'],['nationality','Nacionalidade','Nationality'],['lifestyle','Estilo de vida','Lifestyle']].map(([key,pt,en])=>`<div class="field"><label>${pt} (${language.toUpperCase()})</label><input data-persona-demographic="${key}" data-lang="${language}" value="${esc(sec.demographicFields?.[key]?.[language]||'')}" placeholder="${pt}"></div>`).join('')}
+          ${[['age','Idade','Age'],['nationality','Nacionalidade','Nationality'],['profession','Profissão','Profession'],['location','Localização','Location'],['lifestyle','Estilo de vida','Lifestyle'],['income','Renda','Income']].map(([key,pt,en])=>`<div class="field"><label>${pt} (${language.toUpperCase()})</label><input data-persona-demographic="${key}" data-lang="${language}" value="${esc(sec.demographicFields?.[key]?.[language]||'')}" placeholder="${pt}"></div>`).join('')}
         </div>
       </div>
       <div class="field"><label>Desejos &amp; Necessidades (${language.toUpperCase()})</label><textarea data-key="needs" data-lang="${language}" placeholder="Adicione um item por linha...">${esc(sec.needs?.[language]||'')}</textarea><small class="help-text">Para criar tópicos, comece cada linha com - ou •.</small></div>
@@ -415,11 +415,11 @@ function renderPersonaDemographics(x){
   const fields=x.demographicFields||{};
   const definitions=[
     ['age','Idade','Age'],
+    ['nationality','Nacionalidade','Nationality'],
     ['profession','Profissão','Profession'],
     ['location','Localização','Location'],
-    ['income','Renda','Income'],
-    ['nationality','Nacionalidade','Nationality'],
-    ['lifestyle','Estilo de vida','Lifestyle']
+    ['lifestyle','Estilo de vida','Lifestyle'],
+    ['income','Renda','Income']
   ];
   const hasValues=definitions.some(([key])=>fields[key]?.pt||fields[key]?.en);
   if(!hasValues){
