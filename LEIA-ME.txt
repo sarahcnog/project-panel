@@ -12,3 +12,7 @@ Cada campo possui inputs independentes em português e inglês. Os rótulos tamb
 
 Atualização:
 Substitua app.js e project.css no GitHub. styles.css e index.html estão incluídos no pacote. Publique e atualize com Ctrl + F5.
+
+
+AJUSTE DESTA VERSÃO
+A foto da seção Persona agora usa 240 px de largura por 360 px de altura, mantendo o corte da imagem com object-fit: cover. O ajuste foi aplicado tanto ao CSS da página publicada quanto ao CSS incorporado ao painel/preview.

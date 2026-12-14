@@ -405,7 +405,7 @@ body {
 .persona-card { display: grid; grid-template-columns: minmax(250px, 32%) minmax(0, 1fr); overflow: hidden; border: 1px solid #dfe1e3; border-radius: 12px; }
 .persona-profile { background: #d5d5d9; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .persona-name { width: 100%; margin: 0 0 22px; text-align: center; font-size: clamp(21px, 2vw, 30px); line-height: 1.2; }
-.persona-photo { display: block; width: 100%; max-width: 350px; aspect-ratio: 1 / 1; object-fit: cover; border: 5px solid #fff; border-radius: 18px; }
+.persona-photo { display: block; width: 240px; max-width: 100%; height: 360px; aspect-ratio: auto; object-fit: cover; border: 5px solid #fff; border-radius: 18px; }
 .persona-quote { width: 100%; margin: 22px 0 0; padding: 0; border: 0; font-size: 17px; line-height: 1.45; font-style: italic; }
 .persona-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 28px 34px; padding: 24px; }
 .persona-info { min-width: 0; }
@@ -418,7 +418,7 @@ body {
   .persona-section { padding: 12px; }
   .persona-card { grid-template-columns: 1fr; }
   .persona-profile { padding: 22px 18px; }
-  .persona-photo { max-width: 260px; }
+  .persona-photo { width: 240px; max-width: 100%; height: 360px; }
   .persona-details { grid-template-columns: 1fr; gap: 22px; padding: 20px; }
 }
 
