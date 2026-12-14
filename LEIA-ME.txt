@@ -1,10 +1,10 @@
-CASE STUDIO — CORREÇÃO DA SEÇÃO PERSONA NA PRÉ-VISUALIZAÇÃO
+CASE STUDIO — AJUSTE TIPOGRÁFICO PERSONA E LOGO
 
-Causa identificada:
-A função renderPersona continha uma condição lógica incorreta: ela retornava uma seção vazia quando havia uma imagem anexada. Isso fazia a Persona desaparecer da pré-visualização e também do HTML exportado.
+Alterações:
+- Títulos “Sobre”, “Demografia”, “Desejos & Necessidades” e “Frustrações” da seção Persona: 20px.
+- Títulos dos blocos da seção Logo: 20px.
 
-Correção:
-A Persona agora só é omitida quando não há nenhum texto preenchido e também não há imagem. A inclusão continua respeitando o checkbox “Exibir esta seção”.
+O ajuste foi aplicado tanto ao CSS da pré-visualização quanto ao CSS exportado no projeto público.
 
 Atualização:
-Substitua app.js no GitHub pelo arquivo deste pacote. Os demais arquivos estão incluídos sem alterações para facilitar a atualização. Publique e recarregue com Ctrl + F5.
+Substitua app.js e project.css no GitHub. styles.css e index.html estão incluídos sem alterações. Publique e atualize com Ctrl + F5.
