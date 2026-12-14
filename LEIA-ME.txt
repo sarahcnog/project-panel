@@ -1,17 +1,11 @@
-CASE STUDIO — DEMOGRAFIA ESTRUTURADA NA PERSONA
+CASE STUDIO — TAMANHO DA FOTO DA PERSONA
 
-A seção Demografia agora tem quatro campos independentes:
-- Idade
-- Profissão
-- Localização
-- Renda
+A área de foto da seção Persona foi ajustada para:
+- Largura: 240px
+- Altura: 360px
+- Ajuste da imagem: object-fit: cover, preservando proporções e preenchendo a área sem distorção.
 
-Cada campo possui valor independente em português e inglês. Na visualização pública, os rótulos aparecem em negrito e os valores usam a tipografia atual da Persona. Os rótulos também são traduzidos conforme o idioma da página.
-
-Compatibilidade:
-- Os textos demográficos antigos não são apagados.
-- Se um projeto já tinha a demografia em texto livre e ainda não preencheu os novos campos, o conteúdo antigo continua aparecendo como alternativa.
-- A seção continua respeitando o checkbox “Exibir esta seção”.
+Aplicado na pré-visualização e no CSS do HTML exportado.
 
 Atualização:
-Substitua app.js e project.css no GitHub. styles.css e index.html estão incluídos sem alterações estruturais. Publique e atualize com Ctrl + F5.
+Substitua app.js e project.css no GitHub. styles.css e index.html estão incluídos sem alterações. Publique e atualize com Ctrl + F5.

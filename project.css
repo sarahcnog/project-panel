@@ -520,3 +520,19 @@ body {
 @media (max-width: 640px) {
   .persona-demographic-fields { grid-template-columns: 1fr; }
 }
+
+/* Área de foto da Persona: dimensões solicitadas */
+.persona-photo {
+  width: 240px !important;
+  height: 360px !important;
+  max-width: 100% !important;
+  aspect-ratio: auto !important;
+  object-fit: cover !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 760px) {
+  .persona-photo {
+    width: min(240px, 100%) !important;
+    height: 360px !important;
+  }
+}
