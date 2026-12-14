@@ -1,17 +1,21 @@
-CASE STUDIO — NOVA SEÇÃO PALETA DE CORES
+CASE STUDIO — NOVA SEÇÃO FLUXO
 
-Foi adicionada a seção opcional “Paleta de cores”, posicionada depois de Logo e antes de Key Features.
+O pacote adiciona a seção “Fluxo” imediatamente após “Design System” na lista do editor e na página pública/exportada.
 
-O editor permite:
-- Definir o título da seção em português e inglês.
-- Adicionar um texto introdutório opcional.
-- Enviar ou remover uma imagem, exibida à esquerda.
-- Adicionar e remover blocos de conteúdo com título e descrição em português e inglês.
-- Controlar a exibição da seção pelo checkbox de visibilidade.
+A seção segue a estrutura do Design System:
+- controle para exibir ou ocultar a seção;
+- título e conteúdo com versões em português e inglês;
+- imagem independente para cada idioma;
+- texto alternativo independente para cada idioma.
 
-Na página pública, o texto introdutório agora aparece abaixo do título e acima da imagem e dos blocos, com um pequeno espaçamento entre eles. Os títulos dos blocos usam a mesma cor da seção Logo (cor de texto padrão), em vez do tom mais escuro. A borda, os cantos arredondados e a hierarquia tipográfica permanecem padronizados. Em telas menores, imagem e conteúdo ficam empilhados.
+COMO CADASTRAR AS IMAGENS
+1. Abra a seção Fluxo no editor.
+2. Com Português selecionado, envie a imagem em “Imagem do fluxo (PT)”.
+3. Troque o idioma do editor para Inglês.
+4. Envie a imagem em “Imagem do fluxo (EN)”.
+5. Preencha os textos alternativos correspondentes, se desejar.
+
+Na página pública, a imagem acompanha o idioma selecionado. Se um dos idiomas ainda não tiver imagem, será usada a imagem cadastrada no outro idioma como alternativa.
 
 ATUALIZAÇÃO
-Substitua os arquivos do pacote no repositório, publique no GitHub Pages e atualize a página com Ctrl + F5. Os dados já existentes dos projetos são preservados. A nova seção começa vazia e pode ser preenchida no editor.
-
-Nova seção: Tipografia. Ela aparece logo após Paleta de cores e permite inserir imagem, texto introdutório e blocos com título e descrição em português e inglês.
+Substitua os arquivos do projeto pelos arquivos deste pacote, mantendo os nomes e caminhos. Publique no GitHub Pages e atualize o navegador com Ctrl + F5.
