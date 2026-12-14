@@ -397,3 +397,27 @@ body {
   box-shadow: 0 1px 5px rgba(0,0,0,.22);
 }
 .image-remove.icon-button:hover { background: #b42318; }
+
+
+/* Persona — cartão editorial inspirado na referência */
+.persona-section { margin: 34px 0; padding: 18px; border: 2px solid #4f5559; border-radius: 14px; background: #fff; }
+.persona-title { margin: 14px 0 28px; text-align: center; font-size: clamp(24px, 3vw, 34px); line-height: 1.15; text-transform: uppercase; letter-spacing: .02em; }
+.persona-card { display: grid; grid-template-columns: minmax(250px, 32%) minmax(0, 1fr); overflow: hidden; border: 1px solid #dfe1e3; border-radius: 12px; }
+.persona-profile { background: #d5d5d9; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.persona-name { width: 100%; margin: 0 0 22px; text-align: center; font-size: clamp(21px, 2vw, 30px); line-height: 1.2; }
+.persona-photo { display: block; width: 100%; max-width: 350px; aspect-ratio: 1 / 1; object-fit: cover; border: 5px solid #fff; border-radius: 18px; }
+.persona-quote { width: 100%; margin: 22px 0 0; padding: 0; border: 0; font-size: 17px; line-height: 1.45; font-style: italic; }
+.persona-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 28px 34px; padding: 24px; }
+.persona-info { min-width: 0; }
+.persona-info h3 { margin: 0 0 10px; font-size: 21px; line-height: 1.2; }
+.persona-copy { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.persona-copy p { margin: 0 0 8px; }
+.persona-copy ul, .persona-copy ol { margin: 0; padding-left: 22px; }
+.persona-copy li { margin: 0 0 3px; }
+@media (max-width: 760px) {
+  .persona-section { padding: 12px; }
+  .persona-card { grid-template-columns: 1fr; }
+  .persona-profile { padding: 22px 18px; }
+  .persona-photo { max-width: 260px; }
+  .persona-details { grid-template-columns: 1fr; gap: 22px; padding: 20px; }
+}

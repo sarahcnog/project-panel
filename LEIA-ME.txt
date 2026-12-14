@@ -1,6 +1,21 @@
-CASE STUDIO — CHECKBOX NA MESMA LINHA
+CASE STUDIO — NOVA SEÇÃO PERSONA
 
-O checkbox, o texto “Exibir esta seção” e a explicação agora ficam na mesma linha, com espaço de 18px entre os dois textos. Em telas estreitas, a explicação pode quebrar linha naturalmente sem ficar colada ao título.
+Adicionada a seção Persona logo abaixo de Design System e antes de Key Features.
+
+Campos editáveis com conteúdo independente em português e inglês:
+- Nome
+- Foto
+- Citação
+- Sobre
+- Demografia
+- Desejos & Necessidades
+- Frustrações
+
+A seção tem controle “Exibir esta seção”, é opcional e aparece na pré-visualização e no HTML exportado somente quando ativada. O layout público segue a referência: título centralizado, coluna lateral com nome/foto/citação e área de conteúdo em duas colunas. Em telas menores, adapta-se para uma coluna.
 
 Atualização:
-Substitua app.js e styles.css pelos arquivos deste pacote. index.html e project.css estão incluídos sem alterações. Publique no GitHub e atualize com Ctrl + F5.
+1. Faça backup dos arquivos atuais.
+2. Substitua app.js, styles.css e project.css pelos arquivos deste pacote. index.html está incluído, mas não precisa ser substituído se não houver alterações nele.
+3. Publique no GitHub e atualize com Ctrl + F5.
+
+A estrutura é adicionada sem apagar os dados das demais seções.
