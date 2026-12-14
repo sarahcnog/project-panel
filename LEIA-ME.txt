@@ -9,7 +9,7 @@ O editor permite:
 - Adicionar e remover blocos de conteúdo com título e descrição em português e inglês.
 - Controlar a exibição da seção pelo checkbox de visibilidade.
 
-Na página pública, a seção segue a padronização visual da seção Logo e dos demais painéis: borda sutil, cantos arredondados, título principal padronizado e títulos/descrições dos blocos com a mesma hierarquia tipográfica. Em telas menores, imagem e conteúdo ficam empilhados.
+Na página pública, o texto introdutório agora aparece abaixo do título e acima da imagem e dos blocos, com um pequeno espaçamento entre eles. Os títulos dos blocos usam a mesma cor da seção Logo (cor de texto padrão), em vez do tom mais escuro. A borda, os cantos arredondados e a hierarquia tipográfica permanecem padronizados. Em telas menores, imagem e conteúdo ficam empilhados.
 
 ATUALIZAÇÃO
 Substitua os arquivos do pacote no repositório, publique no GitHub Pages e atualize a página com Ctrl + F5. Os dados já existentes dos projetos são preservados. A nova seção começa vazia e pode ser preenchida no editor.

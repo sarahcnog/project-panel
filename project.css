@@ -549,7 +549,10 @@ body {
 .palette-guidelines-content { min-width:0; }
 .palette-guideline-item { margin:0 0 18px; }
 .palette-guideline-item:last-child { margin-bottom:0; }
-.palette-guideline-item h3 { margin:0 0 2px; font-size:17px; line-height:1.25; font-weight:700; color:var(--deep); }
+.palette-guideline-item h3 { margin:0 0 2px; font-size:17px; line-height:1.25; font-weight:700; color:var(--ink); }
+.palette-guidelines-intro { margin-bottom:18px; }
+.palette-guidelines-intro .rich-text { font-size:16px; line-height:1.5; color:var(--ink); }
+.palette-guidelines-intro .rich-text p { margin:0; }
 .palette-guideline-item .rich-text { font-size:16px; line-height:1.35; color:var(--ink); }
 .palette-guideline-item .rich-text p { margin:0 0 8px; }
 @media(max-width:760px) {
