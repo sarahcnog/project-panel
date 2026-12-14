@@ -1,20 +1,6 @@
-CASE STUDIO — NOVA SEÇÃO DE LOGO
+CASE STUDIO — AJUSTE DO STATUS NO CARD
 
-Adicionada a seção “Logo” imediatamente após Persona e antes de Key Features.
-
-Recursos:
-- Controle “Exibir esta seção” para ativar/desativar.
-- Título da seção com tradução PT/EN.
-- Texto introdutório opcional com tradução PT/EN.
-- Upload de uma imagem principal, com botão X para removê-la.
-- Blocos de conteúdo adicionáveis e removíveis.
-- Cada bloco tem título e descrição, ambos com campos independentes PT/EN.
-- A prévia e o HTML exportado incluem a seção automaticamente quando o checkbox está ativado.
-- Layout inspirado na referência: imagem à esquerda e blocos de texto à direita; responsivo em telas menores.
+O selo “Rascunho” / “Publicado” agora ocupa somente o espaço necessário para o texto. Foi removido o esticamento vertical causado pelo alinhamento padrão do contêiner flex do card. Mantém padding compacto e formato de pílula.
 
 Atualização:
-1. Faça backup dos arquivos atuais.
-2. Substitua app.js, styles.css e project.css pelos arquivos deste pacote. index.html está incluído para manter a versão alinhada.
-3. Publique no GitHub e atualize com Ctrl + F5.
-
-A seção é adicionada automaticamente aos projetos existentes, sem apagar os dados atuais.
+Substitua styles.css no GitHub pelo arquivo deste pacote. Os demais arquivos estão incluídos sem alterações. Publique e atualize com Ctrl + F5.
