@@ -1,12 +1,6 @@
-CASE STUDIO — CORREÇÃO DO BOTÃO X SOBRE A IMAGEM
+CASE STUDIO — CHECKBOX NA MESMA LINHA
 
-O botão X foi reposicionado usando uma sobreposição por CSS Grid: imagem e botão ocupam a mesma célula, com o X alinhado ao canto superior direito. Essa abordagem evita que o botão seja empurrado para baixo por regras de layout herdadas.
-
-Aplicado às imagens de capa, logo, seções, processo e Key Features.
+O checkbox, o texto “Exibir esta seção” e a explicação agora ficam na mesma linha, com espaço de 18px entre os dois textos. Em telas estreitas, a explicação pode quebrar linha naturalmente sem ficar colada ao título.
 
 Atualização:
-1. Substitua styles.css e app.js pelos arquivos deste pacote.
-2. Publique no GitHub.
-3. Faça uma atualização forçada com Ctrl + F5.
-
-Não limpe os dados do navegador.
+Substitua app.js e styles.css pelos arquivos deste pacote. index.html e project.css estão incluídos sem alterações. Publique no GitHub e atualize com Ctrl + F5.

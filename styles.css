@@ -210,3 +210,34 @@
 .image-preview-wrap > button.image-remove.icon-button:hover {
   background: #b42318 !important;
 }
+
+/* Controle de visibilidade: checkbox e textos na mesma linha */
+.section-visibility-label {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  cursor: pointer;
+}
+.section-visibility-label > input {
+  flex: 0 0 18px !important;
+  margin: 0 !important;
+}
+.section-visibility-label > span {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  justify-content: flex-start !important;
+  column-gap: 18px !important;
+  row-gap: 4px !important;
+  min-width: 0;
+}
+.section-visibility-label > span > strong,
+.section-visibility-label > span > small {
+  display: inline !important;
+  margin: 0 !important;
+}
+.section-visibility-label > span > strong {
+  white-space: nowrap;
+}
