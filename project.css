@@ -440,3 +440,18 @@ body {
   .logo-guidelines-layout { grid-template-columns:1fr; gap:20px; }
   .logo-guidelines-visual img { max-height:320px; }
 }
+
+/* Padronização da borda da seção Logo com os demais painéis */
+.logo-guidelines {
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 5px 22px rgba(31,43,52,.035) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  padding: 30px 32px !important;
+}
+@media (max-width: 760px) {
+  .logo-guidelines {
+    padding: 22px 18px !important;
+    border-radius: 10px !important;
+  }
+}

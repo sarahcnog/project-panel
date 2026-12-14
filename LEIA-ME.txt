@@ -1,6 +1,10 @@
-CASE STUDIO — AJUSTE DO STATUS NO CARD
+CASE STUDIO — CORREÇÃO DA SEÇÃO PERSONA NA PRÉ-VISUALIZAÇÃO
 
-O selo “Rascunho” / “Publicado” agora ocupa somente o espaço necessário para o texto. Foi removido o esticamento vertical causado pelo alinhamento padrão do contêiner flex do card. Mantém padding compacto e formato de pílula.
+Causa identificada:
+A função renderPersona continha uma condição lógica incorreta: ela retornava uma seção vazia quando havia uma imagem anexada. Isso fazia a Persona desaparecer da pré-visualização e também do HTML exportado.
+
+Correção:
+A Persona agora só é omitida quando não há nenhum texto preenchido e também não há imagem. A inclusão continua respeitando o checkbox “Exibir esta seção”.
 
 Atualização:
-Substitua styles.css no GitHub pelo arquivo deste pacote. Os demais arquivos estão incluídos sem alterações. Publique e atualize com Ctrl + F5.
+Substitua app.js no GitHub pelo arquivo deste pacote. Os demais arquivos estão incluídos sem alterações para facilitar a atualização. Publique e recarregue com Ctrl + F5.
