@@ -221,46 +221,60 @@ async function prepareProjectsForCloud(projectsSnapshot){
   for(const project of projectsSnapshot)await visit(project,project.id);
   return projectsSnapshot;
 }
+const cloudImageCache=new Map();
+async function downloadCloudImage(path){
+  if(cloudImageCache.has(path))return cloudImageCache.get(path);
+  const task=(async()=>{const {data,error}=await supabaseClient.storage.from(SUPABASE_ASSETS_BUCKET).download(path);if(error)throw new Error(`Falha ao baixar uma imagem do Storage: ${error.message}`);return await blobToDataUrl(data)})();
+  cloudImageCache.set(path,task);
+  try{return await task}catch(error){cloudImageCache.delete(path);throw error}
+}
 async function hydrateProjectsFromCloud(projectsSnapshot){
   const visit=async(value)=>{
-    if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=await visit(value[i]);return value}
-    if(value&&typeof value==='object'){for(const key of Object.keys(value))value[key]=await visit(value[key]);return value}
-    if(typeof value==='string'&&value.startsWith(CLOUD_IMAGE_PREFIX)){
-      const path=value.slice(CLOUD_IMAGE_PREFIX.length);
-      const {data,error}=await supabaseClient.storage.from(SUPABASE_ASSETS_BUCKET).download(path);
-      if(error)throw new Error(`Falha ao baixar uma imagem do Storage: ${error.message}`);
-      return await blobToDataUrl(data);
-    }
+    if(Array.isArray(value))return await Promise.all(value.map(visit));
+    if(value&&typeof value==='object'){const entries=await Promise.all(Object.entries(value).map(async([key,item])=>[key,await visit(item)]));return Object.fromEntries(entries)}
+    if(typeof value==='string'&&value.startsWith(CLOUD_IMAGE_PREFIX))return await downloadCloudImage(value.slice(CLOUD_IMAGE_PREFIX.length));
     return value;
   };
-  for(const project of projectsSnapshot)await visit(project);
-  return projectsSnapshot;
+  return await Promise.all(projectsSnapshot.map(visit));
+}
+async function hydrateProjectFromCloud(project){
+  if(!project)return project;
+  const hydrated=await hydrateProjectsFromCloud([JSON.parse(JSON.stringify(project))]);
+  const index=data.findIndex(item=>item.id===project.id);
+  if(index>=0)data[index]=hydrated[0];
+  return hydrated[0];
 }
 async function syncCloudData(){
   await dbReady;
-  $('#saveState').textContent='● Verificando projetos na nuvem…';
+  $('#saveState').textContent='● Buscando seus projetos…';
   const {data:row,error}=await supabaseClient.from('case_studio_data').select('projects').eq('user_id',supabaseUser.id).maybeSingle();
-  if(error) throw error;
-  if(row && Array.isArray(row.projects)){
-    data=await hydrateProjectsFromCloud(row.projects);
+  if(error)throw error;
+  if(row&&Array.isArray(row.projects)){
+    // A listagem carrega somente os metadados e referências das imagens.
+    // Imagens antigas em Base64 são migradas uma única vez para o Storage.
+    data=row.projects;
     data.forEach(normalizeProject);
-    // Migra imagens que eventualmente ainda estejam em Base64 na tabela antiga para o Storage.
-    const migratedCloudProjects=await prepareProjectsForCloud(JSON.parse(JSON.stringify(data)));
-    const {error:migrationError}=await supabaseClient.from('case_studio_data').upsert({user_id:supabaseUser.id,projects:migratedCloudProjects,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-    if(migrationError)throw migrationError;
+    const hasLegacyImages=JSON.stringify(data).includes('data:image/');
+    if(hasLegacyImages){
+      $('#saveState').textContent='● Organizando imagens antigas na nuvem…';
+      const migrated=await prepareProjectsForCloud(JSON.parse(JSON.stringify(data)));
+      const {error:migrationError}=await supabaseClient.from('case_studio_data').upsert({user_id:supabaseUser.id,projects:migrated,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      if(migrationError)throw migrationError;
+      data=migrated;
+    }
     await saveLocalSnapshot();
-    $('#saveState').textContent='● Projetos carregados e imagens organizadas na nuvem';
   }else{
-    // Primeira entrada: preserva os projetos locais, envia imagens ao Storage e só então grava os dados leves.
-    const snapshot=JSON.parse(JSON.stringify(data));
-    const cloudProjects=await prepareProjectsForCloud(snapshot);
+    // Primeira sincronização: preserva a cópia local e envia imagens ao Storage.
+    const cloudProjects=await prepareProjectsForCloud(JSON.parse(JSON.stringify(data)));
     const {error:insertError}=await supabaseClient.from('case_studio_data').upsert({user_id:supabaseUser.id,projects:cloudProjects,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-    if(insertError) throw insertError;
-    $('#saveState').textContent='● Projetos locais enviados para a nuvem';
+    if(insertError)throw insertError;
+    data=cloudProjects;
+    await saveLocalSnapshot();
   }
   cloudReady=true;
-  if(!currentId||!data.some(p=>p.id===currentId)) currentId=data[0]?.id||null;
+  if(!currentId||!data.some(p=>p.id===currentId))currentId=data[0]?.id||null;
   renderProjects();
+  $('#saveState').textContent='● Projetos sincronizados';
   if(!$('#editorView')?.classList.contains('hidden')){renderNav();renderFields()}
 }
 async function saveLocalSnapshot(){
@@ -352,7 +366,7 @@ if(v==='preview')renderPreview();
 }
 $$('.nav-item').forEach(b=>b.onclick=()=>switchView(b.dataset.view));$('#breadcrumbProjects')?.addEventListener('click',()=>switchView('projects'));$$('[data-view="projects"]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();switchView('projects')}));$$('[data-workspace-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.workspaceView)));$('#newProject').onclick=()=>{let p=makeProject();data.unshift(p);currentId=p.id;persist();openEditor();};
 function refreshProjects(){/* Os projetos são mantidos em memória e persistidos no IndexedDB. */}
-function renderProjects(){ $('#totalProjects').textContent=data.length;$('#publishedProjects').textContent=data.filter(p=>p.status==='published').length;$('#draftProjects').textContent=data.filter(p=>p.status!=='published').length;$('#projectList').innerHTML=data.map(p=>`<article class="project-card"><div class="project-cover" style="position:relative;overflow:hidden">${p.sections?.identity?.image?`<img src="${esc(p.sections.identity.image)}" alt="Capa do projeto ${esc(p.name)}" style="display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0">`:esc(p.name.slice(0,2).toUpperCase())}</div><div style="display:flex;justify-content:space-between;gap:8px"><h4>${esc(p.name)}</h4><span class="status ${p.status==='published'?'published':''}">${p.status==='published'?'Publicado':'Rascunho'}</span></div><div class="project-meta">Atualizado em ${new Date(p.updated).toLocaleDateString('pt-BR')}</div><div class="card-actions"><button class="secondary" data-edit="${p.id}">Editar</button><button class="secondary" data-duplicate="${p.id}">Duplicar</button><button class="danger" data-delete="${p.id}">×</button></div></article>`).join('');$$('[data-edit]').forEach(b=>b.onclick=()=>{currentId=b.dataset.edit;openEditor()});$$('[data-duplicate]').forEach(b=>b.onclick=()=>{let cp=JSON.parse(JSON.stringify(data.find(p=>p.id===b.dataset.duplicate)));cp.id=crypto.randomUUID();cp.name+=' (cópia)';cp.status='draft';data.unshift(cp);persist();renderProjects();toast('Projeto duplicado.')});$$('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Excluir este projeto do armazenamento local?')){data=data.filter(p=>p.id!==b.dataset.delete);persist();renderProjects()}})}
+function renderProjects(){ $('#totalProjects').textContent=data.length;$('#publishedProjects').textContent=data.filter(p=>p.status==='published').length;$('#draftProjects').textContent=data.filter(p=>p.status!=='published').length;$('#projectList').innerHTML=data.map(p=>`<article class="project-card"><div class="project-cover" style="position:relative;overflow:hidden">${p.sections?.identity?.image&&!p.sections.identity.image.startsWith(CLOUD_IMAGE_PREFIX)?`<img src="${esc(p.sections.identity.image)}" alt="Capa do projeto ${esc(p.name)}" style="display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0">`:esc(p.name.slice(0,2).toUpperCase())}</div><div style="display:flex;justify-content:space-between;gap:8px"><h4>${esc(p.name)}</h4><span class="status ${p.status==='published'?'published':''}">${p.status==='published'?'Publicado':'Rascunho'}</span></div><div class="project-meta">Atualizado em ${new Date(p.updated).toLocaleDateString('pt-BR')}</div><div class="card-actions"><button class="secondary" data-edit="${p.id}">Editar</button><button class="secondary" data-duplicate="${p.id}">Duplicar</button><button class="danger" data-delete="${p.id}">×</button></div></article>`).join('');if(supabaseUser&&cloudReady){data.forEach(async project=>{const cover=project.sections?.identity?.image;if(typeof cover==='string'&&cover.startsWith(CLOUD_IMAGE_PREFIX)){try{const src=await downloadCloudImage(cover.slice(CLOUD_IMAGE_PREFIX.length));const card=$$('[data-edit]').find(btn=>btn.dataset.edit===project.id)?.closest('.project-card');const box=card?.querySelector('.project-cover');if(box){box.textContent='';const img=document.createElement('img');img.src=src;img.alt=`Capa do projeto ${project.name}`;img.style.cssText='display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0';box.appendChild(img)}}catch(error){console.warn('Não foi possível carregar a capa do projeto:',error)}}})}$$('[data-edit]').forEach(b=>b.onclick=()=>{currentId=b.dataset.edit;openEditor()});$$('[data-duplicate]').forEach(b=>b.onclick=()=>{let cp=JSON.parse(JSON.stringify(data.find(p=>p.id===b.dataset.duplicate)));cp.id=crypto.randomUUID();cp.name+=' (cópia)';cp.status='draft';data.unshift(cp);persist();renderProjects();toast('Projeto duplicado.')});$$('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Excluir este projeto do armazenamento local?')){data=data.filter(p=>p.id!==b.dataset.delete);persist();renderProjects()}})}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function openEditor(){
   const selectedId=currentId;
@@ -361,8 +375,13 @@ async function openEditor(){
   const project=current();
   if(!project){switchView('projects');return;}
   normalizeProject(project);
-  $('#editorProjectTitle').textContent=project.name;
-  $('#projectStatus').value=project.status||'draft';
+  if(supabaseUser&&cloudReady){
+    $('#saveState').textContent='● Carregando conteúdo do projeto…';
+    try{await hydrateProjectFromCloud(project)}catch(error){console.error('Falha ao carregar imagens do projeto:',error);toast('Não foi possível carregar todas as imagens deste projeto.');}
+  }
+  const hydratedProject=current()||project;
+  $('#editorProjectTitle').textContent=hydratedProject.name;
+  $('#projectStatus').value=hydratedProject.status||'draft';
   if(!schema.some(([id])=>id===activeSection))activeSection='identity';
   switchView('editor');
   renderNav();
@@ -517,8 +536,9 @@ function renderPreviewIfVisible(){if(!$('#previewView')?.classList.contains('hid
 function syncProjectName(project){if(!project?.sections?.identity?.title)return;const names=project.sections.identity.title;const primary=(names.pt||'').trim();const secondary=(names.en||'').trim();project.name=primary||secondary||'Novo projeto';}
 function readImageOriginal(file,cb){if(!file)return;if(file.size>8*1024*1024){alert('Use imagens de até 8 MB. A imagem será armazenada e exportada sem compressão.');return}const reader=new FileReader();reader.onload=()=>cb(reader.result);reader.readAsDataURL(file)}function readImage(file,cb){if(!file)return;if(file.size>8*1024*1024){alert('Use imagens de até 8 MB. Elas serão compactadas automaticamente antes de salvar.');return}let r=new FileReader();r.onload=async()=>{const compressed=await compressImageDataUrl(r.result);cb(compressed)};r.readAsDataURL(file)}function touch(){const project=current();if(!project)return false;syncProjectName(project);project.updated=new Date().toISOString();return persist()}
 $$('[data-lang]').forEach(b=>b.onclick=()=>{language=b.dataset.lang;$$('[data-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderFields()});$$('[data-preview-lang]').forEach(b=>b.onclick=()=>{previewLanguage=b.dataset.previewLang;$$('[data-preview-lang]').forEach(x=>x.classList.toggle('selected',x===b));renderPreview()});$('#saveDraft').onclick=async()=>{if(await touch()){refreshProjects();toast('Rascunho salvo neste navegador.')}else toast('Não foi possível salvar. Exporte um backup e verifique o espaço disponível no navegador antes de fechar a página.')};
-function renderPreview(){
-  const p=current();
+async function renderPreview(){
+  let p=current();
+  if(p&&supabaseUser&&cloudReady){try{p=await hydrateProjectFromCloud(p)}catch(error){console.error('Falha ao carregar imagens para a prévia:',error);toast('Não foi possível carregar todas as imagens da prévia.')}}
   const canvas=$('#previewCanvas');
   if(!p){canvas.innerHTML='<p>Selecione um projeto para visualizar.</p>';return;}
   // A prévia usa o mesmo HTML e o mesmo CSS do arquivo exportado, isolados em um iframe.
@@ -548,6 +568,7 @@ function dataUrlBlob(dataUrl){let [meta,b64]=dataUrl.split(',');let mime=meta.ma
 async function exportZip(){
   if(!window.JSZip){alert('Não foi possível carregar o gerador de ZIP. Verifique sua conexão.');return}
   let p=current();if(!p){toast('Abra um projeto antes de exportar.');return}
+  if(supabaseUser&&cloudReady){try{p=await hydrateProjectFromCloud(p)}catch(error){console.error('Falha ao carregar imagens para exportação:',error);toast('Não foi possível carregar todas as imagens para exportar.');return}}
   syncProjectName(p);
   let zip=new JSZip(),assets=zip.folder('assets'),copy=JSON.parse(JSON.stringify(p)),count=0;
   function extract(obj){

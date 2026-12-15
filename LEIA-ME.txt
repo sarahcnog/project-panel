@@ -37,3 +37,11 @@ A migração mantém as imagens originais armazenadas localmente e envia os arqu
 
 
 CORREÇÃO DE SESSÃO: esta versão mantém a sessão Supabase no localStorage do navegador e restaura o login após F5. O callback de autenticação não executa sincronização assíncrona, evitando bloqueio do mecanismo interno de sessão.
+
+OTIMIZAÇÃO DE LOGIN E CARREGAMENTO
+- O login agora consulta a tabela e carrega apenas os dados leves dos projetos.
+- As imagens não são baixadas em massa durante a entrada no painel.
+- As capas dos cards são carregadas em segundo plano, sem bloquear a abertura do painel.
+- Ao abrir um projeto, somente as imagens daquele projeto são baixadas, em paralelo e com cache em memória.
+- A pré-visualização e a exportação carregam as imagens necessárias antes de gerar o resultado.
+- A migração de imagens antigas em Base64 continua sendo feita quando detectada; essa primeira migração pode demorar, mas não deve se repetir depois que os registros passarem a conter referências do Storage.
