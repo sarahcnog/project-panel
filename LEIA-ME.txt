@@ -1,46 +1,36 @@
-CASE STUDIO — AUTENTICAÇÃO E SINCRONIZAÇÃO SUPABASE
+CASE STUDIO — INTEGRAÇÃO SUPABASE STORAGE
 
-O que foi implementado
-- Login por e-mail e senha usando Supabase Auth.
-- Sessão persistente e botão Sair.
-- Recuperação de senha por e-mail.
-- Sincronização dos projetos com a tabela public.case_studio_data.
-- Os projetos locais existentes são enviados na primeira autenticação se ainda não houver registro na nuvem.
-- Se já houver projetos na nuvem, eles são carregados e mantidos também no armazenamento local.
-- As gravações continuam sendo feitas localmente e na nuvem. Se a nuvem falhar, os dados locais são preservados e o status informa a falha.
+O que mudou
+- Os textos e configurações dos projetos continuam na tabela public.case_studio_data.
+- As imagens agora são enviadas separadamente para o bucket privado case-studio-assets.
+- O painel converte automaticamente as imagens da nuvem de volta para o formato usado pelo editor e pelas exportações.
+- Os dados locais continuam sendo salvos no IndexedDB como cópia de segurança.
+- Na primeira sincronização, imagens antigas em Base64 que já estejam na tabela também são migradas para o Storage.
 
-CONFIGURAÇÃO NO SUPABASE
-1. Em Authentication > URL Configuration, configure Site URL e Redirect URLs para:
-   https://sarahcnog.github.io/project-panel/
-2. Em Authentication > Providers > Email, mantenha Email habilitado.
-3. Em Authentication > Users, crie/convide somente a conta autorizada. Não habilite cadastro público se o painel for de uso individual.
-4. No SQL Editor, execute o script abaixo para criar a tabela e as políticas RLS:
+PASSO 1 — CONFIGURAR O STORAGE NO SUPABASE
+1. Abra o Supabase Dashboard do projeto Case Studio.
+2. Acesse SQL Editor > New query.
+3. Abra o arquivo CONFIGURAR-SUPABASE-STORAGE.sql deste pacote.
+4. Copie todo o conteúdo, cole no SQL Editor e clique em Run.
+5. Confirme em Storage que existe o bucket case-studio-assets e que ele é privado.
 
-create table if not exists public.case_studio_data (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  projects jsonb not null default '[]'::jsonb,
-  updated_at timestamptz not null default now()
-);
+PASSO 2 — PUBLICAR OS ARQUIVOS
+1. Faça backup dos arquivos atuais do repositório.
+2. Substitua na raiz do repositório: index.html, app.js, styles.css e project.css.
+3. Não envie a pasta supabase-work; ela não faz parte desta versão.
+4. Publique as alterações no GitHub Pages.
 
-alter table public.case_studio_data enable row level security;
-revoke all on public.case_studio_data from anon, authenticated;
-grant select, insert, update, delete on public.case_studio_data to authenticated;
+PASSO 3 — TESTAR A SINCRONIZAÇÃO
+1. Acesse o Case Studio e entre com sua conta Supabase.
+2. Aguarde a mensagem de sincronização.
+3. Abra alguns projetos e confira imagens e conteúdo.
+4. Faça uma pequena alteração e aguarde aparecer “Sincronizado com a nuvem”.
+5. Não limpe os dados do navegador até confirmar que todos os projetos e imagens foram carregados corretamente.
 
-create policy "Users can read their own projects" on public.case_studio_data
-for select to authenticated using ((select auth.uid()) = user_id);
-create policy "Users can insert their own projects" on public.case_studio_data
-for insert to authenticated with check ((select auth.uid()) = user_id);
-create policy "Users can update their own projects" on public.case_studio_data
-for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
-create policy "Users can delete their own projects" on public.case_studio_data
-for delete to authenticated using ((select auth.uid()) = user_id);
+SEGURANÇA
+- O bucket é privado.
+- As políticas limitam leitura, envio, atualização e exclusão à pasta cujo primeiro segmento é o ID do usuário autenticado.
+- A chave publishable é usada no navegador. Nunca coloque service_role ou sb_secret no frontend.
 
-IMPORTANTE SOBRE OS DADOS
-- Não apague os dados do navegador até confirmar que todos os projetos aparecem após entrar novamente.
-- A primeira sincronização envia os projetos locais se a conta ainda não tiver dados na tabela.
-- Se já existir um registro na nuvem, ele prevalece e é copiado para o navegador.
-- As imagens permanecem incorporadas nos dados do projeto (base64), portanto projetos com muitas imagens podem gerar registros grandes. Uma etapa futura pode migrar imagens para Supabase Storage.
-- A Publishable Key está no frontend e pode ser pública. Nunca coloque service_role, sb_secret ou senha do banco no código.
-
-PUBLICAÇÃO
-Substitua os arquivos do repositório pelos arquivos deste pacote e publique no GitHub Pages. Depois abra o painel, faça login e confirme que seus cases aparecem.
+OBSERVAÇÃO
+A migração mantém as imagens originais armazenadas localmente e envia os arquivos ao Storage sem recomprimir novamente os dados já existentes. Arquivos com mais de 6 MB podem exigir upload resumível se o projeto/bucket tiver restrições específicas; o painel mantém a cópia local em caso de falha.
