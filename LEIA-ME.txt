@@ -34,3 +34,6 @@ SEGURANÇA
 
 OBSERVAÇÃO
 A migração mantém as imagens originais armazenadas localmente e envia os arquivos ao Storage sem recomprimir novamente os dados já existentes. Arquivos com mais de 6 MB podem exigir upload resumível se o projeto/bucket tiver restrições específicas; o painel mantém a cópia local em caso de falha.
+
+
+CORREÇÃO DE SESSÃO: esta versão mantém a sessão Supabase no localStorage do navegador e restaura o login após F5. O callback de autenticação não executa sincronização assíncrona, evitando bloqueio do mecanismo interno de sessão.
