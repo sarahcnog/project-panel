@@ -306,3 +306,5 @@
   margin: 0 0 0 auto !important;
   white-space: nowrap !important;
 }
+
+.auth-card label{display:block;font-weight:700;margin:0 0 8px}.auth-card input{width:100%;border:1px solid #dfe3e9;border-radius:9px;padding:12px;background:white;color:var(--ink);outline:none}.auth-card input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #315ee81a}.text-button{display:block;margin:14px auto 0;background:transparent;color:var(--blue);font-size:12px;font-weight:700;padding:5px 8px}.text-button:hover{text-decoration:underline}

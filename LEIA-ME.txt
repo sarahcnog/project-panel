@@ -1,17 +1,46 @@
-CASE STUDIO — ATUALIZAÇÃO DA SEÇÃO VÍDEOS
+CASE STUDIO — AUTENTICAÇÃO E SINCRONIZAÇÃO SUPABASE
 
-Esta versão transforma cada vídeo em um bloco independente.
+O que foi implementado
+- Login por e-mail e senha usando Supabase Auth.
+- Sessão persistente e botão Sair.
+- Recuperação de senha por e-mail.
+- Sincronização dos projetos com a tabela public.case_studio_data.
+- Os projetos locais existentes são enviados na primeira autenticação se ainda não houver registro na nuvem.
+- Se já houver projetos na nuvem, eles são carregados e mantidos também no armazenamento local.
+- As gravações continuam sendo feitas localmente e na nuvem. Se a nuvem falhar, os dados locais são preservados e o status informa a falha.
 
-Novidades:
-- Adicionar e remover blocos de vídeo.
-- Cada bloco possui título em português e inglês, capa, link, áudio e legenda.
-- Áudio e legenda possuem campos separados para português e inglês.
-- Na página pública, a capa abre o link do vídeo em uma nova aba.
-- As informações de áudio e legenda acompanham o idioma selecionado no portfólio.
-- Os vídeos WEB e MOBILE já cadastrados são convertidos automaticamente em blocos na primeira abertura, preservando capa e link.
+CONFIGURAÇÃO NO SUPABASE
+1. Em Authentication > URL Configuration, configure Site URL e Redirect URLs para:
+   https://sarahcnog.github.io/project-panel/
+2. Em Authentication > Providers > Email, mantenha Email habilitado.
+3. Em Authentication > Users, crie/convide somente a conta autorizada. Não habilite cadastro público se o painel for de uso individual.
+4. No SQL Editor, execute o script abaixo para criar a tabela e as políticas RLS:
 
-Para atualizar:
-1. Faça backup dos arquivos atuais.
-2. Extraia este ZIP e substitua os arquivos correspondentes no repositório.
-3. Não limpe os dados do navegador; os dados existentes são migrados automaticamente.
-4. Publique no GitHub Pages e atualize a página com Ctrl + F5.
+create table if not exists public.case_studio_data (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  projects jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.case_studio_data enable row level security;
+revoke all on public.case_studio_data from anon, authenticated;
+grant select, insert, update, delete on public.case_studio_data to authenticated;
+
+create policy "Users can read their own projects" on public.case_studio_data
+for select to authenticated using ((select auth.uid()) = user_id);
+create policy "Users can insert their own projects" on public.case_studio_data
+for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "Users can update their own projects" on public.case_studio_data
+for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "Users can delete their own projects" on public.case_studio_data
+for delete to authenticated using ((select auth.uid()) = user_id);
+
+IMPORTANTE SOBRE OS DADOS
+- Não apague os dados do navegador até confirmar que todos os projetos aparecem após entrar novamente.
+- A primeira sincronização envia os projetos locais se a conta ainda não tiver dados na tabela.
+- Se já existir um registro na nuvem, ele prevalece e é copiado para o navegador.
+- As imagens permanecem incorporadas nos dados do projeto (base64), portanto projetos com muitas imagens podem gerar registros grandes. Uma etapa futura pode migrar imagens para Supabase Storage.
+- A Publishable Key está no frontend e pode ser pública. Nunca coloque service_role, sb_secret ou senha do banco no código.
+
+PUBLICAÇÃO
+Substitua os arquivos do repositório pelos arquivos deste pacote e publique no GitHub Pages. Depois abra o painel, faça login e confirme que seus cases aparecem.
