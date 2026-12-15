@@ -308,3 +308,13 @@
 }
 
 .auth-card label{display:block;font-weight:700;margin:0 0 8px}.auth-card input{width:100%;border:1px solid #dfe3e9;border-radius:9px;padding:12px;background:white;color:var(--ink);outline:none}.auth-card input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #315ee81a}.text-button{display:block;margin:14px auto 0;background:transparent;color:var(--blue);font-size:12px;font-weight:700;padding:5px 8px}.text-button:hover{text-decoration:underline}
+
+/* Feedback de autenticação */
+.login-submit{min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .18s,background .18s;}
+.login-submit:disabled{cursor:wait;opacity:.82;background:#244ed0;}
+.button-spinner{width:16px;height:16px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;display:inline-block;animation:login-spin .75s linear infinite;}
+.login-progress{min-height:18px;margin:12px 0 0;text-align:center;color:#657080;font-size:12px;line-height:1.5;}
+.login-progress:empty{display:none;}
+#forgotPassword:disabled{opacity:.55;cursor:wait;}
+@keyframes login-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.button-spinner{animation:none;border-top-color:#fff;border-right-color:#fff;}}

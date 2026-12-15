@@ -181,6 +181,21 @@ function showLogin(message=''){
   $('#app')?.classList.add('hidden');
   $('#auth')?.classList.remove('hidden');
   $('#loginError').textContent=message;
+  if(!message) setLoginProgress('');
+}
+function setLoginProgress(message){
+  const status=$('#loginProgress');
+  if(status) status.textContent=message;
+}
+function setLoginBusy(busy,label='Entrando…'){
+  const button=$('#loginForm button[type="submit"]');
+  const forgot=$('#forgotPassword');
+  if(!button) return;
+  button.disabled=busy;
+  button.classList.toggle('is-loading',busy);
+  button.setAttribute('aria-busy',String(busy));
+  button.innerHTML=busy?`<span class="button-spinner" aria-hidden="true"></span>${label}`:'Entrar no painel <span>→</span>' ;
+  if(forgot) forgot.disabled=busy;
 }
 function showPanel(){
   $('#auth')?.classList.add('hidden');
@@ -239,9 +254,11 @@ async function hydrateProjectsFromCloud(projectsSnapshot){
 async function syncCloudData(){
   await dbReady;
   $('#saveState').textContent='● Verificando projetos na nuvem…';
+  setLoginProgress('Conectado! Verificando seus projetos…');
   const {data:row,error}=await supabaseClient.from('case_studio_data').select('projects').eq('user_id',supabaseUser.id).maybeSingle();
   if(error) throw error;
   if(row && Array.isArray(row.projects)){
+    setLoginProgress('Carregando projetos e imagens…');
     data=await hydrateProjectsFromCloud(row.projects);
     data.forEach(normalizeProject);
     // Migra imagens que eventualmente ainda estejam em Base64 na tabela antiga para o Storage.
@@ -253,6 +270,7 @@ async function syncCloudData(){
   }else{
     // Primeira entrada: preserva os projetos locais, envia imagens ao Storage e só então grava os dados leves.
     const snapshot=JSON.parse(JSON.stringify(data));
+    setLoginProgress('Preparando imagens para a primeira sincronização…');
     const cloudProjects=await prepareProjectsForCloud(snapshot);
     const {error:insertError}=await supabaseClient.from('case_studio_data').upsert({user_id:supabaseUser.id,projects:cloudProjects,updated_at:new Date().toISOString()},{onConflict:'user_id'});
     if(insertError) throw insertError;
@@ -277,27 +295,47 @@ async function initializeAuth(){
     supabaseUser=session.user;
     try{await syncCloudData();showPanel()}catch(err){console.error(err);cloudReady=false;showPanel();$('#saveState').textContent='⚠ Falha ao carregar a nuvem. Dados locais preservados.';toast('Não foi possível acessar os projetos na nuvem. Verifique a configuração do banco.')}
   }else showLogin();
-  supabaseClient.auth.onAuthStateChange(async(event,sessionNow)=>{
+  supabaseClient.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT'){supabaseUser=null;cloudReady=false;showLogin()}
-    else if(event==='SIGNED_IN' && sessionNow?.user){
-      supabaseUser=sessionNow.user;
-      try{await syncCloudData();showPanel()}catch(err){console.error(err);showLogin('Login realizado, mas não foi possível carregar os projetos. Verifique a tabela e as políticas RLS.')}
-    }
+    // O fluxo de SIGNED_IN é concluído pelo submit do formulário para manter
+    // o botão em estado de carregamento até a sincronização terminar.
   });
 }
 $('#loginForm')?.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(!supabaseClient){$('#loginError').textContent='O serviço de autenticação ainda está iniciando. Tente novamente.';return}
   const email=$('#email').value.trim(),password=$('#password').value;
-  const button=$('#loginForm button[type="submit"]');button.disabled=true;button.textContent='Entrando…';
-  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-  button.disabled=false;button.innerHTML='Entrar no painel <span>→</span>';
-  if(error) $('#loginError').textContent='Não foi possível entrar. Confira seu e-mail e senha.';
+  $('#loginError').textContent='';
+  setLoginBusy(true,'Verificando acesso…');
+  setLoginProgress('Conectando ao Supabase…');
+  try{
+    const {data:authData,error}=await supabaseClient.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    supabaseUser=authData.user;
+    setLoginProgress('Acesso confirmado. Carregando seus projetos…');
+    await syncCloudData();
+    setLoginProgress('Tudo pronto! Abrindo o painel…');
+    showPanel();
+  }catch(error){
+    console.error('Falha durante o login ou carregamento dos projetos:',error);
+    cloudReady=false;
+    const message=error?.message||'';
+    $('#loginError').textContent=message.includes('Invalid login credentials')?'E-mail ou senha incorretos. Confira os dados e tente novamente.':'Não foi possível concluir o acesso ou carregar os projetos. Seus dados locais foram preservados.';
+    setLoginProgress('');
+  }finally{
+    setLoginBusy(false);
+  }
 });
 $('#forgotPassword')?.addEventListener('click',async()=>{
   const email=$('#email').value.trim();
   if(!email){$('#loginError').textContent='Digite seu e-mail para receber o link de recuperação.';$('#email').focus();return}
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-  $('#loginError').textContent=error?'Não foi possível enviar o e-mail de recuperação.':'Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.';
+  const button=$('#forgotPassword');button.disabled=true;button.textContent='Enviando…';
+  setLoginProgress('Solicitando recuperação de senha…');
+  try{
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    $('#loginError').textContent=error?'Não foi possível enviar o e-mail de recuperação.':'Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.';
+  }catch(error){$('#loginError').textContent='Não foi possível enviar o e-mail de recuperação.'}
+  finally{button.disabled=false;button.textContent='Esqueci minha senha';setLoginProgress('')}
 });
 $('#logout')?.addEventListener('click',async()=>{await supabaseClient?.auth.signOut()});
 initializeAuth();
